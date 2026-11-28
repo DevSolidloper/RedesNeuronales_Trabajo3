@@ -50,6 +50,8 @@ Los datos crudos (`data/raw/`) no se versionan. Los datos procesados sí, para q
 
 ## Instalación
 
+Se usa **Python 3.14.5**; las versiones de las dependencias están fijadas en `requirements.txt`.
+
 ```bash
 python -m venv .venv
 # Windows
@@ -62,7 +64,17 @@ pip install -r requirements.txt
 
 ## Ejecución
 
-_Por completar: un comando por experimento principal de cada módulo, modo de demostración (< 2 min) y comando para levantar la aplicación._
+**Módulo 1 (parte básica: datos, series diarias, anomalías y reporte descriptivo):**
+
+```bash
+python modulo1_demanda/src/preparar_datos.py --config modulo1_demanda/configs/datos.yaml
+# sin volver a consultar la API:
+python modulo1_demanda/src/preparar_datos.py --config modulo1_demanda/configs/datos.yaml --sin-descarga
+```
+
+Más detalles en `modulo1_demanda/README.md`.
+
+_Por completar: comandos de los modelos y experimentos de cada módulo, modo de demostración (< 2 min) y comando para levantar la aplicación._
 
 ## Reproducibilidad
 

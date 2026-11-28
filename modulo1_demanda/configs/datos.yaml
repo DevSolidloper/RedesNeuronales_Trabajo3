@@ -1,0 +1,58 @@
+# Configuración del Módulo 1 (pronóstico de demanda): datos, selección de rutas y anomalías.
+# Todas las rutas son relativas a la raíz del repositorio.
+
+# --- Fuente de datos (API SoQL de datos.gov.co) ---
+fuente:
+  url_base: "https://www.datos.gov.co"            # servidor de datos abiertos
+  dataset_id: "eh75-8ah6"                         # Operación de pasajeros y despacho de vehículos (Supertransporte)
+  plantilla_metadatos: "/api/views/{id}.json"     # metadatos (diccionario de variables)
+  plantilla_recurso: "/resource/{id}.json"        # API SoQL de consulta
+  divipola_dataset_id: "gdxc-w37w"                # DIVIPOLA - Códigos municipios (atribución: DANE; ver metadatos guardados)
+  tamano_pagina: 50000                            # filas por página ($limit) en consultas agregadas
+  timeout_s: 300                                  # tiempo máximo por solicitud, en segundos
+  reintentos: 4                                   # número máximo de intentos por solicitud
+  espera_base_s: 5                                # espera inicial entre reintentos (backoff exponencial: base * 2^intento)
+  dividir_por_anio_si_falla: true                 # si una consulta agregada agota el tiempo, repetirla año por año
+  variable_entorno_token: "SOCRATA_APP_TOKEN"     # nombre de la variable de entorno con el token opcional (nunca en archivos)
+
+# --- Periodo de análisis ---
+periodo:
+  fecha_inicio: "2021-01-01"   # inicio de la serie (la descripción del dataset dice "disponible desde 2021")
+  fecha_fin: null              # null = último día del último mes COMPLETO según la cobertura mensual (ver umbral); o "AAAA-MM-DD"
+  umbral_cobertura_mensual: 0.5  # un mes es incompleto si sus filas < umbral x mediana mensual de filas del periodo
+
+# --- Definición de la variable objetivo y selección de rutas ---
+rutas:
+  tipos_despacho: ["ORIGEN"]   # tipos de despacho que se suman (ORIGEN y/o TRANSITO)
+  top_n_pares: 5               # número de pares ida/vuelta a seleccionar (2 series por par)
+  exigir_primer_ultimo_mes: true  # ambos sentidos deben tener datos en el primer y en el último mes del periodo
+  rutas_manuales: []           # lista que reemplaza la selección automática, p. ej. ["11001-05001", "05001-11001"] (origen-destino, DIVIPOLA)
+
+# --- Detección de anomalías (solo marcar, no eliminar) ---
+anomalias:
+  umbral_ocupacion_imposible: 60   # pasajeros/despachos por encima de este valor se marca (a revisar)
+  umbral_prop_cero: 0.5            # proporción de despachos con cero pasajeros (en el día) por encima de la cual se marca
+  piso_mad_frac: 0.05              # piso de la MAD: max(MAD, piso_mad_frac * mediana móvil, 1)
+  ventana_dias: 28                 # ventana móvil centrada para mediana y MAD
+  min_periodos_ventana: 14         # mínimo de días con dato dentro de la ventana para calcular el puntaje
+  umbral_puntaje_robusto: 5        # |x - mediana| / (1.4826 * MAD) por encima de este valor se marca como atípico
+  ventana_media_movil_figura: 7    # ventana (días) de la media móvil dibujada en las figuras
+
+# --- Partición temporal (decidida por el equipo) ---
+# Motivo: la fuente casi no tiene datos en 2024 (ver cobertura mensual), así que se evita usar ese año; el historial
+# 2021-2023 es contiguo y permite evaluación con origen móvil (rolling-origin); la prueba (2023-07 a 2023-12) incluye una
+# temporada alta real de fin de año; la prueba fuera de tiempo (2025-01 a 2026-03) es una segunda verificación posterior
+# al hueco de 2024. Los días fuera de toda partición (2024) quedan como "sin_uso".
+particion:
+  entrenamiento: {inicio: "2021-01-01", fin: "2022-12-31"}
+  validacion: {inicio: "2023-01-01", fin: "2023-06-30"}
+  prueba: {inicio: "2023-07-01", fin: "2023-12-31"}
+  prueba_fuera_de_tiempo: {inicio: "2025-01-01", fin: "2026-03-31"}
+  horizonte_dias: 30   # pronostico_app = los horizonte_dias días siguientes a la fecha final del periodo
+
+# --- Salidas (relativas a la raíz del repo) ---
+salidas:
+  dir_raw: "modulo1_demanda/data/raw"
+  dir_processed: "modulo1_demanda/data/processed"
+  dir_figuras: "modulo1_demanda/figures"
+  dir_resultados: "modulo1_demanda/resultados"

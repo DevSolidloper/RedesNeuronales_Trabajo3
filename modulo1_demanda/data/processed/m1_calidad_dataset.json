@@ -1,0 +1,89 @@
+{
+  "fecha_consulta": "2026-11-28",
+  "total_filas": 49202812,
+  "fecha_min": "2019-08-04T00:00:00.000",
+  "fecha_max": "6202-04-13T00:00:00.000",
+  "periodo_config": {
+    "inicio": "2021-01-01",
+    "fin": "2026-03-31"
+  },
+  "filas_antes_de_inicio": 14342,
+  "filas_despues_de_fin": 97166,
+  "filas_fuera_de_periodo": 111508,
+  "filas_con_fecha_futura": 3,
+  "filas_pasajeros_cero_con_despachos": 6576784,
+  "despachos_en_filas_pasajeros_cero": 6836472.0,
+  "distribucion_tipo_despacho": [
+    {
+      "valor": "ORIGEN",
+      "n": 39124098,
+      "pasajeros": 334120793
+    },
+    {
+      "valor": "TRANSITO",
+      "n": 10078714,
+      "pasajeros": 86373986
+    }
+  ],
+  "distribucion_clase_vehiculo": [
+    {
+      "valor": "AUTOMOVIL",
+      "n": 1680520,
+      "pasajeros": 5320277
+    },
+    {
+      "valor": "BUS",
+      "n": 17791956,
+      "pasajeros": 204027774
+    },
+    {
+      "valor": "BUSETA",
+      "n": 5568838,
+      "pasajeros": 37969426
+    },
+    {
+      "valor": "CAMIONETA",
+      "n": 5542894,
+      "pasajeros": 30730171
+    },
+    {
+      "valor": "CAMPERO",
+      "n": 867072,
+      "pasajeros": 5603438
+    },
+    {
+      "valor": "MICROBUS",
+      "n": 17751532,
+      "pasajeros": 136843693
+    }
+  ],
+  "distribucion_nivel_servicio": [
+    {
+      "valor": "BASICO",
+      "n": 18554259,
+      "pasajeros": 172423586
+    },
+    {
+      "valor": "LUJO",
+      "n": 30643075,
+      "pasajeros": 247947388
+    },
+    {
+      "valor": "PREFERENCIAL DE LUJO",
+      "n": 5478,
+      "pasajeros": 123805
+    }
+  ],
+  "longitudes_codigo_origen": [
+    {
+      "longitud": 5,
+      "n": 49202812
+    }
+  ],
+  "longitudes_codigo_destino": [
+    {
+      "longitud": 5,
+      "n": 49202812
+    }
+  ]
+}
