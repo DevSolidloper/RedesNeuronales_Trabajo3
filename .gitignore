@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+.python-version
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secretos
+.env
+*.env
+kaggle.json
+.streamlit/secrets.toml
+
+# Datos crudos (se descargan; ver README de cada módulo)
+**/data/raw/*
+!**/data/raw/.gitkeep
+
+# Artefactos temporales de entrenamiento (los modelos finales van en models/)
+**/checkpoints/
+**/runs/
+**/lightning_logs/
+mlruns/
+wandb/
+*.tmp
+*.log
+
+# Claude Code (configuración local)
+.claude/settings.local.json

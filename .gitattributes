@@ -1,0 +1,17 @@
+# Normalizar finales de línea (equipo en Windows/Linux/macOS)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pt binary
+*.pth binary
+*.pkl binary
+*.joblib binary
+*.keras binary
+*.h5 binary
+*.zip binary
+*.parquet binary

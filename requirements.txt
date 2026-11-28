@@ -1,0 +1,28 @@
+# Dependencias base del proyecto.
+# IMPORTANTE: el enunciado exige versiones fijas. Una vez definido el entorno,
+# fijar con:  pip freeze > requirements.txt  (o reemplazar cada línea por paquete==versión).
+
+# Datos y cálculo
+numpy
+pandas
+pyarrow
+scipy
+pyyaml
+
+# Modelos clásicos y estadísticos
+scikit-learn
+statsmodels
+
+# Redes neuronales
+torch
+torchvision
+
+# Visualización
+matplotlib
+seaborn
+
+# Aplicación web
+streamlit
+
+# Desarrollo
+jupyter
