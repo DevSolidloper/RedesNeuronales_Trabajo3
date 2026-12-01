@@ -1,0 +1,158 @@
+{
+  "semilla_seleccionada_mediana_val": 15,
+  "config_red": {
+    "dim_embedding": 8,
+    "capas_ocultas": [
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "weight_decay": 0.001,
+    "lr": 0.0005,
+    "batch_size": 256,
+    "epocas_max": 40,
+    "paciencia": 6,
+    "negativos_por_positivo": 4,
+    "usar_contenido_usuario": true,
+    "usar_contenido_destino": true
+  },
+  "n_parametros": 28449,
+  "curvas_modelo_final": [
+    {
+      "epoca": 1,
+      "loss_train": 0.6165616318685692,
+      "loss_val": 1.219979640096426,
+      "ndcg_val@10": 0.0
+    },
+    {
+      "epoca": 2,
+      "loss_train": 0.5410948900937707,
+      "loss_val": 0.9953271299600601,
+      "ndcg_val@10": 0.003124624448315984
+    },
+    {
+      "epoca": 3,
+      "loss_train": 0.5126997730205416,
+      "loss_val": 0.9811468496918678,
+      "ndcg_val@10": 0.008954134912765458
+    },
+    {
+      "epoca": 4,
+      "loss_train": 0.5129969009483138,
+      "loss_val": 0.990564614534378,
+      "ndcg_val@10": 0.010942321280887434
+    },
+    {
+      "epoca": 5,
+      "loss_train": 0.49969112165016727,
+      "loss_val": 0.9560979157686234,
+      "ndcg_val@10": 0.005534471522556645
+    },
+    {
+      "epoca": 6,
+      "loss_train": 0.4992972524731902,
+      "loss_val": 0.9780318289995193,
+      "ndcg_val@10": 0.0043859649122807015
+    },
+    {
+      "epoca": 7,
+      "loss_train": 0.49569578470026027,
+      "loss_val": 0.9647276401519775,
+      "ndcg_val@10": 0.0029239766081871343
+    },
+    {
+      "epoca": 8,
+      "loss_train": 0.49347176896037714,
+      "loss_val": 0.9741942808032036,
+      "ndcg_val@10": 0.0
+    },
+    {
+      "epoca": 9,
+      "loss_train": 0.48663394500198676,
+      "loss_val": 0.9690734073519707,
+      "ndcg_val@10": 0.0
+    },
+    {
+      "epoca": 10,
+      "loss_train": 0.4825102053061434,
+      "loss_val": 0.966706745326519,
+      "ndcg_val@10": 0.0
+    }
+  ],
+  "metricas_val_modelo_final": {
+    "@5": {
+      "precision": 0.0017543859649122807,
+      "recall": 0.008771929824561403,
+      "ndcg": 0.005534471522556645,
+      "cobertura": 0.076,
+      "gini_concentracion": 0.9721578947368421,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 114
+    },
+    "@10": {
+      "precision": 0.0026315789473684214,
+      "recall": 0.02631578947368421,
+      "ndcg": 0.010942321280887434,
+      "cobertura": 0.138,
+      "gini_concentracion": 0.9566912280701755,
+      "share_top10_destinos": 0.9666666666666667,
+      "n_usuarios_evaluados": 114
+    },
+    "@15": {
+      "precision": 0.0017543859649122807,
+      "recall": 0.02631578947368421,
+      "ndcg": 0.010942321280887434,
+      "cobertura": 0.185,
+      "gini_concentracion": 0.9431707602339181,
+      "share_top10_destinos": 0.9421052631578948,
+      "n_usuarios_evaluados": 114
+    },
+    "@20": {
+      "precision": 0.0017543859649122807,
+      "recall": 0.03508771929824561,
+      "ndcg": 0.012939428725597548,
+      "cobertura": 0.227,
+      "gini_concentracion": 0.9302438596491228,
+      "share_top10_destinos": 0.9131578947368421,
+      "n_usuarios_evaluados": 114
+    }
+  },
+  "metricas_test_modelo_final": {
+    "@5": {
+      "precision": 0.0018518518518518521,
+      "recall": 0.009259259259259259,
+      "ndcg": 0.0050886182542514095,
+      "cobertura": 0.114,
+      "gini_concentracion": 0.9706197530864198,
+      "share_top10_destinos": 0.991358024691358,
+      "n_usuarios_evaluados": 324
+    },
+    "@10": {
+      "precision": 0.0015432098765432098,
+      "recall": 0.015432098765432098,
+      "ndcg": 0.007009600228483574,
+      "cobertura": 0.193,
+      "gini_concentracion": 0.9549864197530864,
+      "share_top10_destinos": 0.9614197530864198,
+      "n_usuarios_evaluados": 324
+    },
+    "@15": {
+      "precision": 0.0012345679012345679,
+      "recall": 0.018518518518518517,
+      "ndcg": 0.0077812051667551785,
+      "cobertura": 0.251,
+      "gini_concentracion": 0.9416872427983539,
+      "share_top10_destinos": 0.9343621399176955,
+      "n_usuarios_evaluados": 324
+    },
+    "@20": {
+      "precision": 0.0012345679012345679,
+      "recall": 0.024691358024691357,
+      "ndcg": 0.009198021407053673,
+      "cobertura": 0.306,
+      "gini_concentracion": 0.9289820987654321,
+      "share_top10_destinos": 0.9092592592592592,
+      "n_usuarios_evaluados": 324
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "modelo": "Popularidad",
+  "n_parametros": 1000,
+  "tiempo_segundos": 0.007,
+  "metricas_val": {
+    "@5": {
+      "precision": 0.005263157894736843,
+      "recall": 0.02631578947368421,
+      "ndcg": 0.014306401347118048,
+      "cobertura": 0.006,
+      "gini_concentracion": 0.9949684210526316,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 114
+    },
+    "@10": {
+      "precision": 0.0026315789473684214,
+      "recall": 0.02631578947368421,
+      "ndcg": 0.014306401347118048,
+      "cobertura": 0.011,
+      "gini_concentracion": 0.9899771929824561,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 114
+    },
+    "@15": {
+      "precision": 0.0023391812865497076,
+      "recall": 0.03508771929824561,
+      "ndcg": 0.016676911473673485,
+      "cobertura": 0.016,
+      "gini_concentracion": 0.9849438596491228,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 114
+    },
+    "@20": {
+      "precision": 0.0026315789473684214,
+      "recall": 0.05263157894736842,
+      "ndcg": 0.020671126363093713,
+      "cobertura": 0.022,
+      "gini_concentracion": 0.9799131578947369,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 114
+    }
+  },
+  "metricas_test": {
+    "@5": {
+      "precision": 0.0012345679012345679,
+      "recall": 0.006172839506172839,
+      "ndcg": 0.004280409898872042,
+      "cobertura": 0.006,
+      "gini_concentracion": 0.9949703703703704,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 324
+    },
+    "@10": {
+      "precision": 0.0012345679012345679,
+      "recall": 0.012345679012345678,
+      "ndcg": 0.006271990187223616,
+      "cobertura": 0.011,
+      "gini_concentracion": 0.9899487654320988,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 324
+    },
+    "@15": {
+      "precision": 0.0010288065843621398,
+      "recall": 0.015432098765432098,
+      "ndcg": 0.007043595125495221,
+      "cobertura": 0.016,
+      "gini_concentracion": 0.9849234567901235,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 324
+    },
+    "@20": {
+      "precision": 0.001388888888888889,
+      "recall": 0.027777777777777776,
+      "ndcg": 0.009918191584359084,
+      "cobertura": 0.022,
+      "gini_concentracion": 0.9798975308641975,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 324
+    }
+  }
+}

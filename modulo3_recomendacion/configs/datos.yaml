@@ -1,0 +1,24 @@
+rutas:
+  raw_dir: modulo3_recomendacion/data/raw
+  processed_dir: modulo3_recomendacion/data/processed
+  models_dir: modulo3_recomendacion/models
+  figures_dir: modulo3_recomendacion/figures
+  resultados_dir: modulo3_recomendacion/resultados
+  archivos_raw:
+    destinos: Expanded_Destinations.csv
+    usuarios: Final_Updated_Expanded_Users.csv
+    historial: Final_Updated_Expanded_UserHistory.csv
+    resenas: Final_Updated_Expanded_Reviews.csv
+
+preprocesamiento:
+  # Estrategia de combinación: 'historial' (usa VisitDate para split temporal por usuario)
+  # o 'combinado' (une UserHistory + Reviews conservando la última fecha/calificación)
+  fuente_interacciones: combinado
+  umbral_relevancia: 3        # Calificaciones >= 3 se consideran feedback positivo relevante
+  min_interacciones_usuario: 2 # Mínimo de interacciones para evaluar en val/test sin dejar train vacío
+  semilla_particion: 42
+
+evaluacion:
+  k_principal: 10
+  ks: [5, 10, 15, 20]
+  umbral_actividad_alta: 5    # Usuarios con >= 5 interacciones en train vs. pocas (< 5)

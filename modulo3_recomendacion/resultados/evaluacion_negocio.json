@@ -1,0 +1,358 @@
+{
+  "comparacion_test": {
+    "Popularidad": {
+      "@5": {
+        "precision": 0.0012345679012345679,
+        "recall": 0.006172839506172839,
+        "ndcg": 0.004280409898872042,
+        "cobertura": 0.006,
+        "gini_concentracion": 0.9949703703703704,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 324
+      },
+      "@10": {
+        "precision": 0.0012345679012345679,
+        "recall": 0.012345679012345678,
+        "ndcg": 0.006271990187223616,
+        "cobertura": 0.011,
+        "gini_concentracion": 0.9899487654320988,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 324
+      },
+      "@15": {
+        "precision": 0.0010288065843621398,
+        "recall": 0.015432098765432098,
+        "ndcg": 0.007043595125495221,
+        "cobertura": 0.016,
+        "gini_concentracion": 0.9849234567901235,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 324
+      },
+      "@20": {
+        "precision": 0.001388888888888889,
+        "recall": 0.027777777777777776,
+        "ndcg": 0.009918191584359084,
+        "cobertura": 0.022,
+        "gini_concentracion": 0.9798975308641975,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 324
+      }
+    },
+    "Colaborativo_SVD": {
+      "@5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "cobertura": 0.147,
+        "gini_concentracion": 0.9537493827160494,
+        "share_top10_destinos": 0.9555555555555556,
+        "n_usuarios_evaluados": 324
+      },
+      "@10": {
+        "precision": 0.0006172839506172839,
+        "recall": 0.006172839506172839,
+        "ndcg": 0.002002463611478587,
+        "cobertura": 0.231,
+        "gini_concentracion": 0.9288487654320987,
+        "share_top10_destinos": 0.883641975308642,
+        "n_usuarios_evaluados": 324
+      },
+      "@15": {
+        "precision": 0.0006172839506172839,
+        "recall": 0.009259259259259259,
+        "ndcg": 0.0027740685497501917,
+        "cobertura": 0.268,
+        "gini_concentracion": 0.9142201646090535,
+        "share_top10_destinos": 0.8502057613168724,
+        "n_usuarios_evaluados": 324
+      },
+      "@20": {
+        "precision": 0.0007716049382716049,
+        "recall": 0.015432098765432098,
+        "ndcg": 0.004190884790048686,
+        "cobertura": 0.301,
+        "gini_concentracion": 0.9003978395061728,
+        "share_top10_destinos": 0.8202160493827161,
+        "n_usuarios_evaluados": 324
+      }
+    },
+    "Red_Neuronal_Hibrida": {
+      "@5": {
+        "precision": 0.0018518518518518521,
+        "recall": 0.009259259259259259,
+        "ndcg": 0.0050886182542514095,
+        "cobertura": 0.114,
+        "gini_concentracion": 0.9706197530864198,
+        "share_top10_destinos": 0.991358024691358,
+        "n_usuarios_evaluados": 324
+      },
+      "@10": {
+        "precision": 0.0015432098765432098,
+        "recall": 0.015432098765432098,
+        "ndcg": 0.007009600228483574,
+        "cobertura": 0.193,
+        "gini_concentracion": 0.9549864197530864,
+        "share_top10_destinos": 0.9614197530864198,
+        "n_usuarios_evaluados": 324
+      },
+      "@15": {
+        "precision": 0.0012345679012345679,
+        "recall": 0.018518518518518517,
+        "ndcg": 0.0077812051667551785,
+        "cobertura": 0.251,
+        "gini_concentracion": 0.9416872427983539,
+        "share_top10_destinos": 0.9343621399176955,
+        "n_usuarios_evaluados": 324
+      },
+      "@20": {
+        "precision": 0.0012345679012345679,
+        "recall": 0.024691358024691357,
+        "ndcg": 0.009198021407053673,
+        "cobertura": 0.306,
+        "gini_concentracion": 0.9289820987654321,
+        "share_top10_destinos": 0.9092592592592592,
+        "n_usuarios_evaluados": 324
+      }
+    }
+  },
+  "segmentacion_actividad": {
+    "pocas_interacciones": {
+      "n_usuarios": 318,
+      "popularidad": {
+        "precision": 0.000628930817610063,
+        "recall": 0.006289308176100629,
+        "ndcg": 0.004361172349794156,
+        "cobertura": 0.011,
+        "gini_concentracion": 0.9899603773584905,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 318
+      },
+      "svd": {
+        "precision": 0.000628930817610063,
+        "recall": 0.006289308176100629,
+        "ndcg": 0.002040245943770636,
+        "cobertura": 0.229,
+        "gini_concentracion": 0.929722641509434,
+        "share_top10_destinos": 0.8842767295597485,
+        "n_usuarios_evaluados": 318
+      },
+      "red_neuronal": {
+        "precision": 0.0015723270440251573,
+        "recall": 0.015723270440251572,
+        "ndcg": 0.007141856836568169,
+        "cobertura": 0.193,
+        "gini_concentracion": 0.9549654088050314,
+        "share_top10_destinos": 0.9613207547169811,
+        "n_usuarios_evaluados": 318
+      }
+    },
+    "muchas_interacciones": {
+      "n_usuarios": 6,
+      "popularidad": {
+        "precision": 0.03333333333333333,
+        "recall": 0.3333333333333333,
+        "ndcg": 0.107545335570985,
+        "cobertura": 0.011,
+        "gini_concentracion": 0.9898666666666667,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 6
+      },
+      "svd": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "cobertura": 0.047,
+        "gini_concentracion": 0.9611,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 6
+      },
+      "red_neuronal": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "cobertura": 0.036,
+        "gini_concentracion": 0.9745,
+        "share_top10_destinos": 1.0,
+        "n_usuarios_evaluados": 6
+      }
+    }
+  },
+  "cold_start_usuarios_nuevos": {
+    "estrategia_1_popularidad_global": {
+      "precision": 0.0009259259259259261,
+      "recall": 0.009259259259259259,
+      "ndcg": 0.005309216483234182,
+      "cobertura": 0.01,
+      "gini_concentracion": 0.99,
+      "share_top10_destinos": 1.0,
+      "n_usuarios_evaluados": 324
+    },
+    "estrategia_2_red_neuronal_preferencias": {
+      "precision": 0.002160493827160494,
+      "recall": 0.021604938271604937,
+      "ndcg": 0.008031940191256616,
+      "cobertura": 0.148,
+      "gini_concentracion": 0.9601592592592593,
+      "share_top10_destinos": 0.9777777777777777,
+      "n_usuarios_evaluados": 324
+    }
+  },
+  "campana_promocional": {
+    "destino_seleccionado": "Goa Beaches",
+    "tipo_destino": "Beach",
+    "estado": "Goa",
+    "audiencia_objetivo_usuarios": 463,
+    "total_usuarios_catalogo": 999,
+    "conversiones_esperadas_mes": 13.0,
+    "supuestos": {
+      "tasa_apertura": 0.28,
+      "tasa_conversion_base": 0.04,
+      "factor_afin_modelo": 2.5,
+      "umbral_afinidad": 0.26
+    }
+  },
+  "perfiles_ejemplo": [
+    {
+      "UserID": 1,
+      "Nombre": "Kavya",
+      "Preferencias": "Beaches, Historical",
+      "Adultos": 1,
+      "Ninos": 0,
+      "Historial_train": [
+        "Taj Mahal (Historical)"
+      ],
+      "Top_10_recomendados": [
+        {
+          "DestinationID": 682,
+          "destino": "Goa Beaches",
+          "tipo": "Beach",
+          "estado": "Goa",
+          "score": 0.2763
+        },
+        {
+          "DestinationID": 34,
+          "destino": "Kerala Backwaters",
+          "tipo": "Nature",
+          "estado": "Kerala",
+          "score": 0.2463
+        },
+        {
+          "DestinationID": 993,
+          "destino": "Jaipur City",
+          "tipo": "City",
+          "estado": "Rajasthan",
+          "score": 0.2394
+        },
+        {
+          "DestinationID": 595,
+          "destino": "Leh Ladakh",
+          "tipo": "Adventure",
+          "estado": "Jammu and Kashmir",
+          "score": 0.2364
+        },
+        {
+          "DestinationID": 486,
+          "destino": "Taj Mahal",
+          "tipo": "Historical",
+          "estado": "Uttar Pradesh",
+          "score": 0.2262
+        }
+      ]
+    },
+    {
+      "UserID": 3,
+      "Nombre": "Kavya",
+      "Preferencias": "City, Historical",
+      "Adultos": 2,
+      "Ninos": 0,
+      "Historial_train": [
+        "Taj Mahal (Historical)"
+      ],
+      "Top_10_recomendados": [
+        {
+          "DestinationID": 682,
+          "destino": "Goa Beaches",
+          "tipo": "Beach",
+          "estado": "Goa",
+          "score": 0.2907
+        },
+        {
+          "DestinationID": 34,
+          "destino": "Kerala Backwaters",
+          "tipo": "Nature",
+          "estado": "Kerala",
+          "score": 0.2702
+        },
+        {
+          "DestinationID": 993,
+          "destino": "Jaipur City",
+          "tipo": "City",
+          "estado": "Rajasthan",
+          "score": 0.2607
+        },
+        {
+          "DestinationID": 696,
+          "destino": "Taj Mahal",
+          "tipo": "Historical",
+          "estado": "Uttar Pradesh",
+          "score": 0.2602
+        },
+        {
+          "DestinationID": 515,
+          "destino": "Leh Ladakh",
+          "tipo": "Adventure",
+          "estado": "Jammu and Kashmir",
+          "score": 0.2485
+        }
+      ]
+    },
+    {
+      "UserID": 2,
+      "Nombre": "Rohan",
+      "Preferencias": "Nature, Adventure",
+      "Adultos": 2,
+      "Ninos": 2,
+      "Historial_train": [
+        "Goa Beaches (Beach)",
+        "Goa Beaches (Beach)"
+      ],
+      "Top_10_recomendados": [
+        {
+          "DestinationID": 682,
+          "destino": "Goa Beaches",
+          "tipo": "Beach",
+          "estado": "Goa",
+          "score": 0.2636
+        },
+        {
+          "DestinationID": 724,
+          "destino": "Kerala Backwaters",
+          "tipo": "Nature",
+          "estado": "Kerala",
+          "score": 0.2357
+        },
+        {
+          "DestinationID": 993,
+          "destino": "Jaipur City",
+          "tipo": "City",
+          "estado": "Rajasthan",
+          "score": 0.2346
+        },
+        {
+          "DestinationID": 515,
+          "destino": "Leh Ladakh",
+          "tipo": "Adventure",
+          "estado": "Jammu and Kashmir",
+          "score": 0.2315
+        },
+        {
+          "DestinationID": 486,
+          "destino": "Taj Mahal",
+          "tipo": "Historical",
+          "estado": "Uttar Pradesh",
+          "score": 0.2134
+        }
+      ]
+    }
+  ]
+}

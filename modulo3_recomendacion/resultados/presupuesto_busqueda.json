@@ -1,0 +1,22 @@
+{
+  "metodo": "Búsqueda aleatoria uniforme sobre espacio discreto de hiperparámetros",
+  "presupuesto_configs": 20,
+  "tiempo_total_segundos": 153.441,
+  "mejor_ndcg_val": 0.01945,
+  "mejor_red": {
+    "dim_embedding": 8,
+    "capas_ocultas": [
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "weight_decay": 0.001,
+    "lr": 0.0005,
+    "batch_size": 256,
+    "epocas_max": 40,
+    "paciencia": 6,
+    "negativos_por_positivo": 4,
+    "usar_contenido_usuario": true,
+    "usar_contenido_destino": true
+  }
+}

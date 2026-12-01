@@ -1,0 +1,36 @@
+{
+  "n_semillas": 30,
+  "n_parametros": 28449,
+  "estadisticas": {
+    "precision_test@10": {
+      "media": 0.00116,
+      "std": 0.00063,
+      "mejor": 0.0034,
+      "peor": 0.0
+    },
+    "recall_test@10": {
+      "media": 0.01163,
+      "std": 0.00631,
+      "mejor": 0.03395,
+      "peor": 0.0
+    },
+    "ndcg_test@10": {
+      "media": 0.00572,
+      "std": 0.00296,
+      "mejor": 0.01541,
+      "peor": 0.0
+    },
+    "cobertura_test@10": {
+      "media": 0.1185,
+      "std": 0.04758,
+      "mejor": 0.26,
+      "peor": 0.05
+    },
+    "tiempo_segundos": {
+      "media": 7.25367,
+      "std": 4.09047,
+      "mejor": 24.2956,
+      "peor": 4.4167
+    }
+  }
+}
