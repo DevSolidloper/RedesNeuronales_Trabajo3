@@ -1,0 +1,3 @@
+configuracion,muestras.ventana_dias,rnn.celda,rnn.n_capas,rnn.unidades,rnn.dropout,rnn.decodificador_unidades,entrenamiento.optimizador,entrenamiento.lr,entrenamiento.weight_decay,entrenamiento.batch,muestras.usar_rezago_anual,entrenamiento.prob_ocultar_rezago_anual,mase_validacion,mae_validacion,epoca_elegida,parametros_entrenables,tiempo_s,error
+0,56,gru,1,16,0.0,64,adam,0.004794743015713273,0.0014827532263178426,64,False,0.25,1.0026020165260063,252.7794189453125,3,8394,10.482,
+1,56,gru,2,16,0.3,128,adamw,0.00045679584214011396,5.9649331725288946e-05,64,False,0.0,1.0912657001171768,275.60888671875,4,24938,23.555,

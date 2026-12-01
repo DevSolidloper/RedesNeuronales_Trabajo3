@@ -1,0 +1,190 @@
+# Configuración de modelado del Módulo 1 (pronóstico de demanda a 30 días).
+# Todo parámetro de los scripts entrenar.py y demo.py sale de aquí o de la línea de comandos:
+#   python modulo1_demanda/src/entrenar.py --modelo mlp --set mlp.unidades=64 --set entrenamiento.lr=0.0005
+# Rutas relativas a la raíz del repositorio.
+
+semilla: 20260            # semilla única (random, numpy, torch); se guarda en el JSON de cada modelo
+hilos_torch: 1            # torch.set_num_threads (1 por proceso: las búsquedas y semillas se reparten en procesos)
+paralelo:
+  n_procesos: 5           # procesos en paralelo para semillas y ablaciones (x hilos_torch hilos cada uno)
+etiqueta: base            # sufijo de los archivos de salida: <modelo>_<etiqueta>
+
+# --- Datos de entrada ---
+datos:
+  config_datos: "modulo1_demanda/configs/datos.yaml"      # particiones, carpetas de salida y rutas
+  archivo_series: "m1_series_diarias.csv"                 # dentro de dir_processed
+  archivo_calendario: "m1_calendario.csv"                 # dentro de dir_processed
+  # Columnas del calendario usadas como entradas (conocidas con anticipación para cualquier fecha futura)
+  columnas_calendario:
+    - dia_semana_sin
+    - dia_semana_cos
+    - es_festivo
+    - es_puente
+    - vispera_puente
+    - dia_antes_festivo
+    - dia_despues_festivo
+    - semana_santa
+    - es_jueves_o_viernes_santo
+    - temporada_fin_de_anio
+    - vacaciones_escolares_mitad_anio
+    - receso_escolar_octubre
+    - dia_del_anio_sin
+    - dia_del_anio_cos
+
+# --- Construcción de muestras ---
+muestras:
+  ventana_dias: 28                 # L: días de historia por muestra
+  horizonte: 30                    # H: días a pronosticar (t+1 ... t+H)
+  paso_origen: 1                   # separación (días) entre orígenes en validación y pruebas (1 = orígenes diarios)
+  rezago_anual_dias: 364           # rezago anual y[t+h-364] (múltiplo de 7: mismo día de la semana)
+  max_hueco_interpolacion: 7       # huecos de entrada <= este valor se interpolan; si no, se copia el día de la semana anterior
+  usar_rezago_anual: true          # false: el rezago anual se pone en 0 con bandera 0 (valor y bandera siempre nulos)
+  enmascarar_anomalias: [flag_prop_cero_alta, flag_cero_pasajeros]   # banderas de m1_series_diarias.csv: esos días no son objetivo válido
+  ventana_chequeo_incompleto: 56   # prueba fuera de tiempo: se omiten orígenes cuyos últimos max(L, este valor) días tocan un mes incompleto
+  paso_estacional: 7               # periodo del ingenuo estacional y de la escala MASE
+  particiones_omitir_ventana_incompleta: ["prueba_fuera_de_tiempo"]   # se saltan orígenes cuya ventana toca un mes incompleto
+  bloques_horizonte: [[1, 7], [8, 14], [15, 30]]                       # bloques para métricas y para el cuantil empírico
+
+# --- Pérdida (redes neuronales) ---
+perdida:
+  puntual: poisson                 # poisson | mse
+  cuantil: 0.9                     # nivel del cuantil probabilístico
+  lambda_cuantil: 1.0              # peso (λ) de la pérdida pinball frente a la puntual
+  epsilon_log: 1.0e-6              # evita log(0) en la NLL de Poisson
+
+# --- Optimización (redes neuronales) ---
+entrenamiento:
+  optimizador: adamw               # adam | adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  batch: 128
+  epocas_max: 200
+  paciencia: 15                    # épocas sin mejora de la pérdida de validación antes de parar
+  recorte_gradiente: 1.0           # norma máxima del gradiente (null = sin recorte)
+  prob_ocultar_rezago_anual: 0.0   # probabilidad de ocultar el rezago anual de una muestra en cada paso de entrenamiento
+  log_cada_epocas: 10              # escribe el avance (pérdidas) cada tantas épocas; 0 = nada
+  mejora_minima: 0.0               # mejora mínima de la pérdida de validación para reiniciar la paciencia
+
+# --- Arquitecturas ---
+mlp:
+  n_capas: 2
+  unidades: 128
+  dropout: 0.1
+  normalizacion: none              # none | layernorm | batchnorm
+  dim_embedding_ruta: 4
+  paso_validacion_epoca: 1         # la parada temprana usa los orígenes de validación cada k días (1 = todos)
+
+rnn:
+  celda: gru                       # gru | lstm
+  n_capas: 1                       # capas recurrentes (1 o 2)
+  unidades: 64
+  dropout: 0.1                     # entre capas recurrentes (solo con n_capas > 1) y en el decodificador
+  dim_embedding_ruta: 4
+  decodificador_capas: 2           # capas densas del MLP compartido del decodificador
+  decodificador_unidades: 64
+  paso_validacion_epoca: 2         # la RNN es lenta: parada temprana con orígenes de validación cada 2 días (la evaluación final usa todos)
+
+# --- Modelos clásicos ---
+lineal:
+  alphas: [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0]   # rejilla de Ridge; se elige el de menor MAE escalado en validación
+
+ets:
+  n_dias_historia: 168             # últimos N días usados para ajustar cada pronóstico (por ruta y origen)
+  tendencia: null                  # null | add
+  amortiguada: false               # tendencia amortiguada (solo con tendencia add)
+  estacionalidad: add              # add | mul (mul falla con ceros: se cae a add)
+  periodo_estacional: 7
+  n_jobs: 5                        # procesos para los ajustes (las búsquedas lo fuerzan a 1 y paralelizan por configuración)
+  min_dias_historia: 28            # con menos días de historia real (mes completo) se usa el ingenuo estacional
+
+# Cuantil empírico de los modelos de referencia (ingenuo, lineal, ets): q = ŷ + percentil de los residuos de VALIDACIÓN
+# por ruta y bloque de horizonte (muestras.bloques_horizonte), con el nivel perdida.cuantil. Está calibrado en validación
+# (no en prueba), así que en validación la cobertura es ~90 % por construcción.
+
+# --- Búsqueda de hiperparámetros (src/buscar.py) ---
+# Búsqueda aleatoria (Bergstra y Bengio, 2012, "Random search for hyper-parameter optimization", JMLR 13, 281-305):
+# con pocos hiperparámetros realmente importantes, muestrear al azar explora más valores distintos de cada uno que una
+# rejilla del mismo costo. Objetivo: MASE medio entre rutas en validación. Todas las familias usan la misma semilla de búsqueda.
+busqueda:
+  semilla: 2012
+  n_workers: 5                             # procesos en paralelo (uno por configuración)
+  hilos_por_worker: 1                      # hilos de torch por proceso (n_workers x hilos <= 6 si la CPU se comparte)
+  presupuesto: {mlp: 30, rnn: 30}          # configuraciones aleatorias por familia
+  # Espacios: clave = ruta en esta config (a.b.c); tipo elegir (valores), logunif/unif (min, max) o logunif_int
+  espacios:
+    mlp:
+      muestras.ventana_dias: {tipo: elegir, valores: [14, 28, 56]}
+      mlp.n_capas: {tipo: elegir, valores: [1, 2, 3]}
+      mlp.unidades: {tipo: elegir, valores: [32, 64, 128, 256]}
+      mlp.dropout: {tipo: elegir, valores: [0.0, 0.1, 0.2, 0.3]}
+      mlp.normalizacion: {tipo: elegir, valores: [none, layernorm]}
+      mlp.dim_embedding_ruta: {tipo: elegir, valores: [2, 4, 8]}
+      entrenamiento.optimizador: {tipo: elegir, valores: [adam, adamw]}
+      entrenamiento.lr: {tipo: logunif, min: 0.0001, max: 0.01}
+      entrenamiento.weight_decay: {tipo: logunif, min: 0.000001, max: 0.01}
+      entrenamiento.batch: {tipo: elegir, valores: [64, 128, 256]}
+      muestras.usar_rezago_anual: {tipo: elegir, valores: [true, false]}
+      entrenamiento.prob_ocultar_rezago_anual: {tipo: elegir, valores: [0.0, 0.25, 0.5]}
+    rnn:
+      muestras.ventana_dias: {tipo: elegir, valores: [14, 28, 56]}
+      rnn.celda: {tipo: elegir, valores: [gru, lstm]}
+      rnn.n_capas: {tipo: elegir, valores: [1, 2]}
+      rnn.unidades: {tipo: elegir, valores: [16, 32, 64, 128]}
+      rnn.dropout: {tipo: elegir, valores: [0.0, 0.1, 0.2, 0.3]}
+      rnn.decodificador_unidades: {tipo: elegir, valores: [32, 64, 128]}
+      entrenamiento.optimizador: {tipo: elegir, valores: [adam, adamw]}
+      entrenamiento.lr: {tipo: logunif, min: 0.0001, max: 0.01}
+      entrenamiento.weight_decay: {tipo: logunif, min: 0.000001, max: 0.01}
+      entrenamiento.batch: {tipo: elegir, valores: [64, 128, 256]}
+      muestras.usar_rezago_anual: {tipo: elegir, valores: [true, false]}
+      entrenamiento.prob_ocultar_rezago_anual: {tipo: elegir, valores: [0.0, 0.25, 0.5]}
+  lineal:                                   # rejilla de alpha (cada valor es una configuración)
+    alphas: [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0]
+  ets:                                      # rejilla completa: tendencia x estacionalidad x ventana
+    tendencias:
+      - {tendencia: null, amortiguada: false}
+      - {tendencia: add, amortiguada: false}
+      - {tendencia: add, amortiguada: true}
+    estacionalidades: [add, mul]
+    ventanas: [84, 168, 336]
+  hiperparametros_figura:                   # hiperparámetros dibujados contra el MASE en m1_busqueda_<modelo>.png
+    mlp: [mlp.unidades, entrenamiento.lr, muestras.ventana_dias]
+    rnn: [rnn.unidades, entrenamiento.lr, rnn.celda]
+
+# --- Semillas, ablaciones y experimento del rezago anual ---
+semillas:
+  lista: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+          121, 122, 123, 124, 125, 126, 127, 128, 129, 130]     # 30 semillas para las redes con su mejor config
+ablacion_perdida:
+  n_semillas: 10                            # primeras semillas de la lista; mejor config de mlp con puntual poisson vs mse
+experimento_rezago:
+  n_semillas: 5                             # primeras semillas de la lista; MLP con la config base
+  variantes:
+    - {nombre: rezago_si, sets: {muestras.usar_rezago_anual: true, entrenamiento.prob_ocultar_rezago_anual: 0.0}}
+    - {nombre: rezago_no, sets: {muestras.usar_rezago_anual: false, entrenamiento.prob_ocultar_rezago_anual: 0.0}}
+    - {nombre: rezago_si_ocultar_0.5, sets: {muestras.usar_rezago_anual: true, entrenamiento.prob_ocultar_rezago_anual: 0.5}}
+
+# --- Figuras ---
+figuras:
+  dpi: 150
+  origen_cada_dias: 30                      # m1_pronostico_vs_real.png: orígenes no solapados cada N días en la prueba
+
+# --- Salidas ---
+salidas:
+  dir_modelos: "modulo1_demanda/models"
+  dir_resultados: "modulo1_demanda/resultados"
+  dir_figuras: "modulo1_demanda/figures"
+
+# --- Demostración (src/demo.py): debe correr en menos de 2 minutos ---
+demo:
+  etiqueta: demo
+  sobreescribir:                   # claves de esta misma config que se modifican solo en la demo
+    entrenamiento.epocas_max: 25
+    entrenamiento.paciencia: 8
+    mlp.n_capas: 1
+    mlp.unidades: 64
+    muestras.paso_origen: 7
+  modelos: [ingenuo_estacional, lineal, mlp]
+  ruta_figura: "11001-50001"       # ruta dibujada
+  fecha_origen_figura: "2023-11-03"   # origen de prueba dibujado (se toma el origen de prueba más cercano)
+  dias_historia_figura: 60

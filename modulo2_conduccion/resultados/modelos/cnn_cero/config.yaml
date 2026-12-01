@@ -1,0 +1,119 @@
+config:
+  rutas:
+    datos_config: modulo2_conduccion/configs/datos.yaml
+    resultados: modulo2_conduccion/resultados/modelos
+    modelos: modulo2_conduccion/models
+    cache_pesos: modulo2_conduccion/models/preentrenados
+  comun:
+    semilla: 42
+    determinista: true
+    hilos: 8
+    num_workers: 0
+  entrada:
+    modo: letterbox
+    media:
+    - 0.485
+    - 0.456
+    - 0.406
+    desviacion:
+    - 0.229
+    - 0.224
+    - 0.225
+  aumento:
+    activo: true
+    volteo_horizontal: 0.0
+    rotacion_grados: 8.0
+    escala:
+    - 0.9
+    - 1.1
+    traslacion: 0.05
+    brillo: 0.25
+    contraste: 0.25
+    saturacion: 0.15
+    borrado_aleatorio: 0.0
+  entrenamiento:
+    batch: 32
+    epocas: 15
+    paciencia: 5
+    optimizador: adamw
+    weight_decay: 0.0001
+    momentum: 0.9
+    scheduler: coseno
+    plateau_factor: 0.5
+    plateau_paciencia: 2
+    calentamiento_epocas: 1
+    pesos_clase: false
+    suavizado_etiquetas: 0.0
+    recorte_gradiente: 0.0
+  cnn_cero:
+    lado: 128
+    canales:
+    - 16
+    - 32
+    - 64
+    - 128
+    - 256
+    ancho_mult: 1.0
+    convs_por_etapa: 1
+    kernel: 3
+    dropout: 0.3
+    lr: 0.001
+  transfer:
+    base: mobilenet_v3_large
+    lado: 160
+    bloques_descongelados: 2
+    dropout: 0.2
+    lr_base: 0.0001
+    lr_cabeza: 0.001
+  logistica:
+    lado: 160
+    C:
+    - 0.001
+    - 0.01
+    - 0.1
+    - 1.0
+    - 10.0
+    max_iter: 2000
+    pesos_clase: false
+    tam_lote: 64
+  metadatos:
+    C:
+    - 0.01
+    - 0.1
+    - 1.0
+    - 10.0
+    - 100.0
+    max_iter: 2000
+  benchmark:
+    batch: 32
+    pasos_calentamiento: 2
+    pasos_medicion: 5
+    cnn_cero_lados:
+    - 128
+    - 160
+    - 224
+    bases:
+    - mobilenet_v3_small
+    - mobilenet_v3_large
+    - efficientnet_b0
+    - resnet18
+    lados_transfer:
+    - 160
+    - 224
+    bloques:
+    - 0
+    - 1
+    - 2
+    epocas_estimadas: 15
+  demo:
+    modelo: transfer
+    n_imagenes: 300
+    semilla: 123
+    entrenar_si_falta: true
+    entrenamiento_rapido:
+      n_imagenes: 600
+      epocas: 2
+      lado: 96
+modelo: cnn_cero
+semilla: 42
+parametros_entrenables: 394389

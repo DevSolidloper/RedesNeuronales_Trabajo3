@@ -1,0 +1,38 @@
+{
+  "mlp": {
+    "n_configuraciones": 30,
+    "tiempo_pared_s": 313.9,
+    "tiempo_cpu_total_s": 1924.0,
+    "n_procesos": 7,
+    "semilla_busqueda": 2012,
+    "mejor_configuracion": 20,
+    "mejor_mase_validacion": 1.0433660495111385
+  },
+  "lineal": {
+    "n_configuraciones": 7,
+    "tiempo_pared_s": 29.8,
+    "tiempo_cpu_total_s": 86.0,
+    "n_procesos": 7,
+    "semilla_busqueda": 2012,
+    "mejor_configuracion": 4,
+    "mejor_mase_validacion": 1.2297385803289385
+  },
+  "rnn": {
+    "n_configuraciones": 2,
+    "tiempo_pared_s": 30.6,
+    "tiempo_cpu_total_s": 34.0,
+    "n_procesos": 7,
+    "semilla_busqueda": 2012,
+    "mejor_configuracion": 0,
+    "mejor_mase_validacion": 1.0026020165260063
+  },
+  "ets": {
+    "n_configuraciones": 18,
+    "tiempo_pared_s": 875.8,
+    "tiempo_cpu_total_s": 5093.1,
+    "n_procesos": 7,
+    "semilla_busqueda": 2012,
+    "mejor_configuracion": 2,
+    "mejor_mase_validacion": 1.226809255035439
+  }
+}

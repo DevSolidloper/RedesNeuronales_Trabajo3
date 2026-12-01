@@ -12,6 +12,10 @@ import yaml
 # Raíz del repositorio, resuelta a partir de este archivo (modulo1_demanda/src/comun.py).
 RAIZ = Path(__file__).resolve().parents[2]
 
+# Permite `import common` (utilidades compartidas en <raíz>/common) al ejecutar los scripts de src/.
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
 
 def cargar_config(ruta_config):
     """Lee el YAML de configuración."""

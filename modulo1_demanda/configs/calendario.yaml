@@ -1,0 +1,88 @@
+# Calendario exógeno del Módulo 1: festivos de Colombia, puentes, Semana Santa y temporadas.
+# Rutas relativas a la raíz del repositorio. Salida: m1_calendario.csv (carpeta dir_processed de datos.yaml).
+
+periodo:
+  fecha_inicio: "2021-01-01"
+  fecha_fin: "2026-12-31"
+
+ciclicos:
+  periodo_semana: 7        # días del ciclo semanal (codificación sen/cos)
+  periodo_anio: 365.25     # días del ciclo anual (codificación sen/cos del día del año)
+
+# --- Fuentes normativas ---
+fuentes:
+  ley_51_1983:
+    norma: "Ley 51 de 1983 (diciembre 6), 'Por la cual se traslada el descanso remunerado de algunos días festivos'"
+    articulo: "Artículo 1 (inciso 1: lista de días festivos; inciso 2: traslado al lunes siguiente)"
+    url: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4954"
+    url_intentada_sin_exito: "http://www.secretariasenado.gov.co/senado/basedoc/ley_0051_1983.html (respondió 404 el 2026-11-30)"
+    fecha_consulta: "2026-11-30"
+    copia_local: "modulo1_demanda/data/processed/fuentes/ley_0051_1983_funcionpublica.html"
+    copia_texto: "modulo1_demanda/data/processed/fuentes/ley_0051_1983_texto.txt"
+    nota: >
+      El texto lista las fechas y días litúrgicos pero NO da las fechas de Jueves/Viernes Santo, Ascensión, Corpus
+      Christi ni Sagrado Corazón: se derivan de la Pascua con la convención litúrgica (ver desfases_pascua).
+      La página de Función Pública advierte que el texto es solo informativo.
+  decreto_1373_2007:
+    norma: "Decreto 1373 de 2007 (abril 24), 'Por el cual se establece una semana de receso estudiantil'"
+    articulo: >
+      Artículo 1: "Los establecimientos de educación preescolar, básica y media incorporarán en su calendario académico
+      cinco (5) días de receso estudiantil en la semana inmediata anterior al día feriado en que se conmemora el
+      descubrimiento de América."
+    url: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=23889"
+    url_alternativa: "https://normograma.icfes.gov.co/docs/pdf/decreto_1373_2007.pdf (respondió 404 el 2026-11-30)"
+    fecha_consulta: "2026-11-30"
+    copia_local: "modulo1_demanda/data/processed/fuentes/decreto_1373_2007_funcionpublica.html"
+    nota: >
+      El decreto dice "cinco días" en "la semana inmediata anterior" al festivo; se interpreta como los 5 días hábiles
+      (lunes a viernes) de la semana anterior al lunes festivo del 12 de octubre (ya trasladado por la Ley 51 de 1983).
+      Cada Secretaría de Educación fija las fechas exactas, así que es una aproximación.
+
+# --- Festivos (Ley 51 de 1983, art. 1) ---
+festivos:
+  # Inciso 1 sin traslado: caen en su fecha aunque sea fin de semana.
+  fijos:
+    - {mes: 1,  dia: 1,  nombre: "Año Nuevo"}
+    - {mes: 5,  dia: 1,  nombre: "Día del Trabajo"}
+    - {mes: 7,  dia: 20, nombre: "Día de la Independencia"}
+    - {mes: 8,  dia: 7,  nombre: "Batalla de Boyacá"}
+    - {mes: 12, dia: 8,  nombre: "Inmaculada Concepción"}
+    - {mes: 12, dia: 25, nombre: "Navidad"}
+  # Inciso 2: si no caen en lunes se trasladan al lunes siguiente (si caen en domingo, al lunes).
+  trasladables_por_fecha:
+    - {mes: 1,  dia: 6,  nombre: "Reyes Magos"}
+    - {mes: 3,  dia: 19, nombre: "San José"}
+    - {mes: 6,  dia: 29, nombre: "San Pedro y San Pablo"}
+    - {mes: 8,  dia: 15, nombre: "Asunción de la Virgen"}
+    - {mes: 10, dia: 12, nombre: "Día de la Raza"}
+    - {mes: 11, dia: 1,  nombre: "Todos los Santos"}
+    - {mes: 11, dia: 11, nombre: "Independencia de Cartagena"}
+  # Dependen de Pascua. Desfase en días respecto al Domingo de Resurrección (convención litúrgica, no está en el texto de la ley).
+  desfases_pascua:
+    fijos:                      # Jueves y Viernes Santos (art. 1, inciso 1): no se trasladan
+      - {desfase: -3, nombre: "Jueves Santo"}
+      - {desfase: -2, nombre: "Viernes Santo"}
+    trasladables:               # Ascensión, Corpus Christi y Sagrado Corazón (art. 1, inciso 2): pasan al lunes siguiente
+      - {desfase: 39, nombre: "Ascensión del Señor"}
+      - {desfase: 60, nombre: "Corpus Christi"}
+      - {desfase: 68, nombre: "Sagrado Corazón de Jesús"}
+
+# --- Temporadas ---
+temporada_fin_de_anio:          # rango por día-mes, cruza el cambio de año
+  inicio: "12-15"
+  fin: "01-15"
+
+# SUPUESTO: las fechas de vacaciones de mitad de año las fija cada Secretaría de Educación y varían por año y calendario.
+# Rango aproximado único para todos los años. TODO: verificar (sin fuente).
+vacaciones_escolares_mitad_anio:
+  inicio: "06-15"
+  fin: "07-15"
+  supuesto: true
+
+# Receso escolar de octubre (Decreto 1373 de 2007, art. 1): los 5 días hábiles (lunes a viernes) de la semana inmediatamente
+# anterior al lunes festivo del 12 de octubre (ya trasladado). Días antes de ese festivo: desde 7 (lunes) hasta 3 (viernes).
+receso_escolar_octubre:
+  mes_festivo: 10
+  dia_festivo: 12
+  desde_dias_antes: 7
+  hasta_dias_antes: 3

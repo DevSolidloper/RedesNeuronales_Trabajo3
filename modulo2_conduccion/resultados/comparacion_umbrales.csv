@@ -1,0 +1,6 @@
+phash,coseno,grupos,mayor_grupo,grupos_gigantes_a_entrenamiento,imagenes_en_gigantes,frac_entrenamiento,frac_validacion,frac_prueba,min_clase_val_prueba,error_max_clase_pp,hamming_min_entre_particiones,coseno_max_entre_particiones,factible,cruz_phash_le2,cruz_phash_le4,cruz_phash_le6,cruz_coseno_ge0.93,cruz_coseno_ge0.95,cruz_coseno_ge0.97
+6,0.93,38,3890,3,6617,0.9094,0.0459,0.0447,23,26.41,8,0.9295,False,0,0,0,0,0,0
+4,0.93,42,3888,3,6612,0.9087,0.0448,0.0465,23,26.41,6,0.9295,False,0,0,9,0,0,0
+6,0.95,104,3723,3,6379,0.8767,0.0603,0.0629,37,23.53,8,0.9499,False,0,0,0,850,0,0
+4,0.95,172,3015,2,4413,0.6897,0.1563,0.1541,176,1.53,6,0.9499,True,0,0,284,1671,0,0
+2,0.97,1200,329,0,0,0.6998,0.1501,0.1501,178,0.07,4,0.97,True,0,1676,13019,70203,6177,0

@@ -1,0 +1,271 @@
+{
+  "modelo": "ingenuo_estacional",
+  "etiqueta": "demo",
+  "n_parametros_entrenables": 0,
+  "epoca_elegida": null,
+  "tiempos_s": {
+    "preparar_datos": 0.0,
+    "prediccion": 0.004
+  },
+  "config": {
+    "semilla": 20260,
+    "hilos_torch": 8,
+    "etiqueta": "base",
+    "datos": {
+      "config_datos": "modulo1_demanda/configs/datos.yaml",
+      "archivo_series": "m1_series_diarias.csv",
+      "archivo_calendario": "m1_calendario.csv",
+      "columnas_calendario": [
+        "dia_semana_sin",
+        "dia_semana_cos",
+        "es_festivo",
+        "es_puente",
+        "vispera_puente",
+        "dia_antes_festivo",
+        "dia_despues_festivo",
+        "semana_santa",
+        "es_jueves_o_viernes_santo",
+        "temporada_fin_de_anio",
+        "vacaciones_escolares_mitad_anio",
+        "receso_escolar_octubre",
+        "dia_del_anio_sin",
+        "dia_del_anio_cos"
+      ]
+    },
+    "muestras": {
+      "ventana_dias": 28,
+      "horizonte": 30,
+      "paso_origen": 7,
+      "rezago_anual_dias": 364,
+      "max_hueco_interpolacion": 7,
+      "paso_estacional": 7,
+      "particiones_omitir_ventana_incompleta": [
+        "prueba_fuera_de_tiempo"
+      ],
+      "bloques_horizonte": [
+        [
+          1,
+          7
+        ],
+        [
+          8,
+          14
+        ],
+        [
+          15,
+          30
+        ]
+      ]
+    },
+    "perdida": {
+      "puntual": "poisson",
+      "cuantil": 0.9,
+      "lambda_cuantil": 1.0,
+      "epsilon_log": 1e-06
+    },
+    "entrenamiento": {
+      "optimizador": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch": 128,
+      "epocas_max": 25,
+      "paciencia": 8,
+      "recorte_gradiente": 1.0,
+      "mejora_minima": 0.0
+    },
+    "mlp": {
+      "n_capas": 1,
+      "unidades": 64,
+      "dropout": 0.1,
+      "normalizacion": "none",
+      "dim_embedding_ruta": 4
+    },
+    "rnn": {
+      "celda": "gru",
+      "n_capas": 1,
+      "unidades": 64,
+      "dropout": 0.1,
+      "dim_embedding_ruta": 4,
+      "decodificador_capas": 2,
+      "decodificador_unidades": 64
+    },
+    "lineal": {
+      "alphas": [
+        1.0,
+        10.0,
+        100.0,
+        1000.0,
+        10000.0,
+        100000.0,
+        1000000.0
+      ]
+    },
+    "ets": {
+      "n_dias_historia": 168,
+      "tendencia": null,
+      "amortiguada": false,
+      "estacionalidad": "add",
+      "periodo_estacional": 7,
+      "min_dias_historia": 28
+    },
+    "busqueda": {
+      "ventana_dias": [
+        14,
+        28,
+        56
+      ],
+      "mlp": {
+        "n_capas": [
+          1,
+          2,
+          3
+        ],
+        "unidades": [
+          64,
+          128,
+          256
+        ],
+        "dropout": [
+          0.0,
+          0.1,
+          0.3
+        ],
+        "normalizacion": [
+          "none",
+          "layernorm"
+        ]
+      },
+      "rnn": {
+        "celda": [
+          "gru",
+          "lstm"
+        ],
+        "n_capas": [
+          1,
+          2
+        ],
+        "unidades": [
+          32,
+          64,
+          128
+        ],
+        "dropout": [
+          0.0,
+          0.1,
+          0.3
+        ]
+      },
+      "entrenamiento": {
+        "lr": [
+          0.0003,
+          0.001,
+          0.003
+        ],
+        "weight_decay": [
+          0.0,
+          0.0001,
+          0.001
+        ],
+        "batch": [
+          64,
+          128,
+          256
+        ]
+      },
+      "perdida": {
+        "puntual": [
+          "poisson",
+          "mse"
+        ],
+        "lambda_cuantil": [
+          0.5,
+          1.0,
+          2.0
+        ]
+      }
+    },
+    "salidas": {
+      "dir_modelos": "modulo1_demanda/models",
+      "dir_resultados": "modulo1_demanda/resultados",
+      "dir_figuras": "modulo1_demanda/figures"
+    },
+    "demo": {
+      "etiqueta": "demo",
+      "sobreescribir": {
+        "entrenamiento.epocas_max": 25,
+        "entrenamiento.paciencia": 8,
+        "mlp.n_capas": 1,
+        "mlp.unidades": 64
+      },
+      "modelos": [
+        "ingenuo_estacional",
+        "lineal",
+        "mlp"
+      ],
+      "ruta_figura": "11001-50001",
+      "fecha_origen_figura": "2023-11-03",
+      "dias_historia_figura": 60
+    }
+  },
+  "semilla": 20260,
+  "rutas": [
+    "11001-50001",
+    "50001-11001",
+    "63001-66001",
+    "66001-63001",
+    "52001-52356",
+    "52356-52001",
+    "15238-15759",
+    "15759-15238",
+    "11001-25307",
+    "25307-11001"
+  ],
+  "escala_sr": {
+    "11001-50001": 964.1115879828326,
+    "50001-11001": 2202.8489208633096,
+    "63001-66001": 1154.6523605150214,
+    "66001-63001": 2058.3333333333335,
+    "52001-52356": 1313.9070100143063,
+    "52356-52001": 1188.3261802575107,
+    "15238-15759": 1504.4291845493563,
+    "15759-15238": 1082.7081545064377,
+    "11001-25307": 925.7982832618026,
+    "25307-11001": 1497.2989985693848
+  },
+  "escala_mase": {
+    "11001-50001": 228.12116788321168,
+    "50001-11001": 618.615952732644,
+    "63001-66001": 136.86131386861314,
+    "66001-63001": 216.14890510948905,
+    "52001-52356": 145.2919708029197,
+    "52356-52001": 164.37226277372264,
+    "15238-15759": 285.4408759124088,
+    "15759-15238": 138.97372262773723,
+    "11001-25307": 346.2744525547445,
+    "25307-11001": 353.0875912408759
+  },
+  "n_muestras": {
+    "entrenamiento": 6710,
+    "validacion": 220,
+    "prueba": 230,
+    "prueba_fuera_de_tiempo": 480
+  },
+  "particiones": {
+    "entrenamiento": [
+      "2021-01-01",
+      "2022-12-31"
+    ],
+    "validacion": [
+      "2023-01-01",
+      "2023-06-30"
+    ],
+    "prueba": [
+      "2023-07-01",
+      "2023-12-31"
+    ],
+    "prueba_fuera_de_tiempo": [
+      "2025-01-01",
+      "2026-03-31"
+    ]
+  }
+}

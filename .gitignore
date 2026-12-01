@@ -43,3 +43,10 @@ wandb/
 
 # Claude Code (configuración local)
 .claude
+# Proyecto de otro equipo pegado como referencia (no versionar)
+RNA-Trabajo-3-main/
+
+# Módulo 2: datos crudos, pesos preentrenados descargados y embeddings intermedios (regenerables)
+modulo2_conduccion/data/raw/
+modulo2_conduccion/models/preentrenados/
+modulo2_conduccion/data/processed/m2_embeddings.npy

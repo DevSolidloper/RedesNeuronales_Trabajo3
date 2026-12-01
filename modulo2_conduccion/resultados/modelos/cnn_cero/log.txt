@@ -1,0 +1,16 @@
+# reconstruido a partir de historia.json (la corrida se hizo antes de añadir el log en vivo)
+época 1: loss 1.3427 acc 0.447 | val loss 1.7858 acc 0.379 F1 0.3072 | 55s
+época 2: loss 0.8981 acc 0.662 | val loss 3.1968 acc 0.238 F1 0.1099 | 57s
+época 3: loss 0.5788 acc 0.800 | val loss 1.5196 acc 0.464 F1 0.4544 | 56s
+época 4: loss 0.4274 acc 0.853 | val loss 1.6846 acc 0.477 F1 0.4166 | 57s
+época 5: loss 0.3292 acc 0.887 | val loss 1.2396 acc 0.561 F1 0.5273 | 56s
+época 6: loss 0.2786 acc 0.905 | val loss 3.7669 acc 0.447 F1 0.3718 | 55s
+época 7: loss 0.2276 acc 0.926 | val loss 1.6637 acc 0.542 F1 0.4965 | 58s
+época 8: loss 0.1946 acc 0.935 | val loss 0.8799 acc 0.682 F1 0.6948 | 56s
+época 9: loss 0.1696 acc 0.941 | val loss 1.8638 acc 0.537 F1 0.4802 | 65s
+época 10: loss 0.1546 acc 0.952 | val loss 1.5920 acc 0.617 F1 0.5695 | 55s
+época 11: loss 0.1278 acc 0.955 | val loss 0.7267 acc 0.742 F1 0.7396 | 48s
+época 12: loss 0.1139 acc 0.961 | val loss 1.8114 acc 0.553 F1 0.5303 | 48s
+época 13: loss 0.0983 acc 0.967 | val loss 1.0322 acc 0.699 F1 0.7080 | 45s
+época 14: loss 0.0904 acc 0.971 | val loss 0.9853 acc 0.713 F1 0.7150 | 44s
+época 15: loss 0.0928 acc 0.970 | val loss 0.8634 acc 0.733 F1 0.7385 | 43s

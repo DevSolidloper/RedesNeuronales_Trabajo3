@@ -1,0 +1,122 @@
+# Configuración del Módulo 2 (clasificación de conducción distractiva).
+# Todas las rutas son relativas a la raíz del repositorio.
+
+# --- Fuente de datos (Mendeley Data) ---
+fuente:
+  dataset_doi: "10.17632/mzb4b6dff3.1"
+  url_lista_archivos: "https://data.mendeley.com/public-api/datasets/mzb4b6dff3/files?folder_id=root&version=1"  # la URL de descarga se toma de la respuesta
+  nombre_zip: "Multi-Class Driver Behavior Image Dataset.zip"
+  sha256_esperado: "427fec9d689a22856c51c7773adc6024158d5b228e36b2c9b58a13ce9af41c8c"
+  tamano_esperado_bytes: 2556850881
+  timeout_s: 60                 # tiempo máximo por solicitud
+  reintentos: 5                 # reintentos de la descarga (con reanudación)
+  espera_base_s: 5              # espera inicial entre reintentos (backoff exponencial)
+  tam_bloque_bytes: 1048576     # tamaño de bloque de descarga y de cálculo de hash
+
+# --- Artículo asociado (Europe PMC, licencia CC BY) ---
+articulo:
+  doi: "10.1016/j.dib.2025.111529"
+  pmcid: "PMC12019831"
+  url_xml: "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12019831/fullTextXML"
+  url_metadatos: "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC12019831&resultType=core&format=json"
+  archivo_xml: "articulo_PMC12019831.xml"
+  archivo_json: "articulo_PMC12019831_metadatos.json"
+
+# --- Rutas ---
+rutas:
+  raw: "modulo2_conduccion/data/raw"                       # zip y carpeta descomprimida (no versionado)
+  carpeta_descomprimida: "dataset"                          # subcarpeta de raw donde se extrae
+  procesado: "modulo2_conduccion/data/processed"
+  fuentes: "modulo2_conduccion/data/processed/fuentes"
+  imagenes_procesadas: "modulo2_conduccion/data/processed/imagenes"
+  figuras: "modulo2_conduccion/figures"
+  resultados: "modulo2_conduccion/resultados"
+  modelos_preentrenados: "modulo2_conduccion/models/preentrenados"  # caché de pesos ImageNet (TORCH_HOME)
+  inventario: "modulo2_conduccion/data/processed/m2_inventario.csv"
+  excluidos: "modulo2_conduccion/data/processed/m2_inventario_excluidos.csv"  # archivos ilegibles del zip original
+  pares_similares: "modulo2_conduccion/data/processed/m2_pares_similares.csv"
+  particion: "modulo2_conduccion/data/processed/m2_particion.csv"
+  embeddings: "modulo2_conduccion/data/processed/m2_embeddings.npy"  # embeddings (no versionar por tamaño)
+  umbral_elegido: "modulo2_conduccion/resultados/umbral_elegido.json"
+  comparacion_umbrales: "modulo2_conduccion/resultados/comparacion_umbrales.csv"
+  phash: "modulo2_conduccion/data/processed/m2_phash.npy"            # pHash de 64 bits (intermedio)
+
+# --- Clases: nombre de carpeta (normalizado a minúsculas sin espacios/guiones) -> clave estable ---
+# Si aparece una carpeta no mapeada, el inventario falla y pide añadirla aquí.
+clases:
+  orden: ["conduccion_segura", "giro", "escribir_telefono", "hablar_telefono", "otros"]
+  mapeo_carpetas:
+    "safedriving": "conduccion_segura"
+    "turning": "giro"
+    "textingphone": "escribir_telefono"
+    "talkingphone": "hablar_telefono"
+    "otheractivities": "otros"
+  extensiones: [".jpg", ".jpeg", ".png", ".bmp"]
+
+# --- Descriptores de calidad ---
+calidad:
+  lado_max_calidad: 512         # lado mayor al que se reduce la imagen para calcular brillo/contraste/nitidez (velocidad)
+  hilos: 8
+
+# --- Versión procesada (la que se versiona en git) ---
+procesamiento:
+  lado_max: 320                 # lado mayor en píxeles, preservando relación de aspecto
+  calidad_jpeg: 90
+  tamano_max_carpeta_mb: 250    # si se supera, se reprocesa con lado_max_alternativo
+  lado_max_alternativo: 256
+  hilos: 8
+
+# --- Detección de duplicados ---
+# Aquí se calculan los pares candidatos con umbrales laxos (de exploración); el umbral que define los grupos
+# se elige en `particion.candidatos` según factibilidad.
+duplicados:
+  recalcular: false             # false = reutiliza pHash y embeddings ya guardados si existen (mismo número de imágenes)
+  phash:
+    activo: true
+    lado_dct: 32                # imagen en gris lado_dct x lado_dct -> DCT 2D -> bloque 8x8 superior izquierdo
+    umbral_exploracion: 6       # se guardan los pares con distancia de Hamming <= este valor (de 64 bits, incluye espejo)
+  embedding:
+    activo: true
+    modelo: "resnet18"          # resnet18 o mobilenet_v3_large (pesos ImageNet, congelados)
+    lado: 224                   # entrada de la red (imagen procesada reescalada a lado x lado)
+    tam_lote: 64
+    hilos_torch: 8
+    umbral_exploracion: 0.93    # se guardan los pares con similitud coseno >= este valor
+    vecinos_k: 10               # k vecinos más cercanos por imagen (solo para elegir ejemplos de la figura de calibración)
+  exif:
+    activo: true
+    segundos_max: 2             # mismo dispositivo y |DateTimeOriginal| <= N segundos => misma ráfaga/sesión
+  figura:
+    n_pares: 16
+    max_hamming: 14             # distancia máxima de pHash mostrada en la figura
+    semilla: 7
+
+# --- Partición sin fuga ---
+particion:
+  proporciones: {entrenamiento: 0.70, validacion: 0.15, prueba: 0.15}
+  semilla: 42
+  intentos: 200                 # reordenamientos aleatorios del algoritmo voraz; se conserva el de menor error
+  max_frac_grupo: 0.15          # los grupos con más de esta fracción del dataset van completos a entrenamiento
+  # Combinaciones de umbrales a evaluar, de MÁS a MENOS protectora (la protectora agrupa más pares). Se elige la primera factible.
+  candidatos:
+    - {phash: 6, coseno: 0.93}
+    - {phash: 4, coseno: 0.93}
+    - {phash: 6, coseno: 0.95}
+    - {phash: 4, coseno: 0.95}
+    - {phash: 2, coseno: 0.97}
+  # Criterios de factibilidad
+  factibilidad:
+    min_frac_val_prueba: 0.12   # validación y prueba >= 12 % del dataset cada una
+    min_por_clase_val_prueba: 100  # cada clase con >= 100 imágenes en validación y en prueba
+    max_error_clase_pp: 3.0     # |fracción real - objetivo| por clase y partición <= 3 puntos porcentuales
+  # Experimento: partición aleatoria por imagen (para cuantificar la fuga de un split ingenuo)
+  aleatoria_por_imagen:
+    proporciones: {entrenamiento: 0.80, validacion: 0.10, prueba: 0.10}
+    semilla: 42
+
+# --- Descripción ---
+descripcion:
+  ejemplos_por_clase: 5
+  semilla_ejemplos: 11
+  dpi: 150
+  vecinos_umbral: {phash: 2, coseno: 0.97}   # grupos finos (casi duplicados) que se excluyen al buscar el vecino más cercano de otra escena

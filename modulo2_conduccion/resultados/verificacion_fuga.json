@@ -1,0 +1,35 @@
+{
+  "umbral_hamming": 4,
+  "umbral_coseno": 0.95,
+  "particion_por_grupo": {
+    "pares_cruzados_phash": 0,
+    "pares_cruzados_embedding": 0,
+    "hamming_min_entre_particiones": 6,
+    "coseno_max_entre_particiones": 0.9499350190162659,
+    "imagenes_val_prueba_con_vecino_entrenamiento_phash": 0,
+    "imagenes_val_prueba_con_vecino_entrenamiento_embedding": 0,
+    "n_val_prueba": 2258,
+    "hamming_min_a_entrenamiento": 6,
+    "coseno_max_a_entrenamiento": 0.9499350190162659,
+    "pares_cruzados_sha256": 0,
+    "pares_cruzados_exif": 0
+  },
+  "particion_aleatoria_por_imagen": {
+    "pares_cruzados_phash": 17940,
+    "pares_cruzados_embedding": 32683,
+    "hamming_min_entre_particiones": 0,
+    "coseno_max_entre_particiones": 0.9984450340270996,
+    "imagenes_val_prueba_con_vecino_entrenamiento_phash": 1225,
+    "imagenes_val_prueba_con_vecino_entrenamiento_embedding": 1386,
+    "n_val_prueba": 1455,
+    "hamming_min_a_entrenamiento": 0,
+    "coseno_max_a_entrenamiento": 0.9984450340270996,
+    "pares_cruzados_sha256": 0,
+    "pares_cruzados_exif": 13506
+  },
+  "proporciones_aleatoria": {
+    "entrenamiento": 0.8,
+    "validacion": 0.1,
+    "prueba": 0.1
+  }
+}

@@ -1,9 +1,10 @@
-"""Ejecuta el flujo completo del Módulo 1: descargar -> construir_series -> describir.
+"""Ejecuta el flujo completo del Módulo 1: descargar -> construir_series -> calendario -> describir.
 
 Uso: python modulo1_demanda/src/preparar_datos.py --config modulo1_demanda/configs/datos.yaml [--sin-descarga]
 """
 import argparse
 
+import calendario
 import construir_series
 import descargar
 import describir
@@ -18,6 +19,7 @@ def main():
     if not a.sin_descarga:
         descargar.main(arg)
     construir_series.main(arg)
+    calendario.main(arg)
     describir.main(arg)
 
 

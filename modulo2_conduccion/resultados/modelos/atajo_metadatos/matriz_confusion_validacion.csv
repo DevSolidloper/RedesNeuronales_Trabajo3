@@ -1,0 +1,6 @@
+,pred_conduccion_segura,pred_giro,pred_escribir_telefono,pred_hablar_telefono,pred_otros
+real_conduccion_segura,49,0,201,7,2
+real_giro,31,0,168,0,1
+real_escribir_telefono,63,0,193,1,1
+real_hablar_telefono,30,0,201,10,3
+real_otros,14,4,132,23,3

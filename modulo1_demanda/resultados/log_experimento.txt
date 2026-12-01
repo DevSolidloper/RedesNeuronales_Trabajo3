@@ -1,0 +1,98 @@
+
+===== modelos base =====
+Modelo ingenuo_estacional [base]  parámetros entrenables: 0  época elegida: None  tiempos(s): {'preparar_datos': 0.0, 'prediccion': 0.009}
+  validacion               MAE=388.2 RMSE=672.9 MASE=1.455 cob90=0.902 pinball=101.6 pinball_esc=0.0741 (n=45240)
+  prueba                   MAE=367.0 RMSE=654.6 MASE=1.338 cob90=0.886 pinball=89.2 pinball_esc=0.0643 (n=46380)
+  prueba_fuera_de_tiempo   MAE=399.1 RMSE=705.9 MASE=1.529 cob90=0.863 pinball=112.0 pinball_esc=0.0823 (n=79748)
+Modelo lineal [base]  parámetros entrenables: 28170  época elegida: None  tiempos(s): {'preparar_datos': 0.0, 'entrenamiento': 13.668, 'prediccion': 0.143}
+  validacion               MAE=311.1 RMSE=477.9 MASE=1.230 cob90=0.900 pinball=77.2 pinball_esc=0.0563 (n=45240)
+  prueba                   MAE=306.6 RMSE=457.9 MASE=1.186 cob90=0.952 pinball=75.6 pinball_esc=0.0532 (n=46380)
+  prueba_fuera_de_tiempo   MAE=386.4 RMSE=584.3 MASE=1.650 cob90=0.700 pinball=113.9 pinball_esc=0.0834 (n=79748)
+Modelo ets [base]  parámetros entrenables: 0  época elegida: None  tiempos(s): {'preparar_datos': 0.0, 'prediccion': 91.052}
+  validacion               MAE=342.9 RMSE=557.3 MASE=1.280 cob90=0.900 pinball=86.3 pinball_esc=0.0637 (n=45240)
+  prueba                   MAE=329.0 RMSE=566.7 MASE=1.179 cob90=0.891 pinball=76.1 pinball_esc=0.0552 (n=46380)
+  prueba_fuera_de_tiempo   MAE=348.9 RMSE=610.6 MASE=1.312 cob90=0.868 pinball=94.6 pinball_esc=0.0696 (n=79748)
+Modelo mlp [base]  parámetros entrenables: 143716  época elegida: 27  tiempos(s): {'preparar_datos': 0.0, 'entrenamiento': 31.779, 'prediccion': 0.068}
+  validacion               MAE=304.1 RMSE=481.6 MASE=1.214 cob90=0.769 pinball=90.2 pinball_esc=0.0602 (n=45240)
+  prueba                   MAE=258.6 RMSE=414.0 MASE=0.999 cob90=0.882 pinball=59.7 pinball_esc=0.0424 (n=46380)
+  prueba_fuera_de_tiempo   MAE=439.6 RMSE=619.2 MASE=1.931 cob90=0.449 pinball=182.5 pinball_esc=0.1300 (n=79748)
+Modelo rnn [base]  parámetros entrenables: 25578  época elegida: 11  tiempos(s): {'preparar_datos': 0.0, 'entrenamiento': 122.955, 'prediccion': 0.743}
+  validacion               MAE=273.6 RMSE=462.8 MASE=1.037 cob90=0.854 pinball=78.0 pinball_esc=0.0499 (n=45240)
+  prueba                   MAE=342.0 RMSE=611.9 MASE=1.248 cob90=0.956 pinball=68.9 pinball_esc=0.0489 (n=46380)
+  prueba_fuera_de_tiempo   MAE=286.2 RMSE=469.5 MASE=1.153 cob90=0.752 pinball=80.7 pinball_esc=0.0570 (n=79748)
+
+===== experimento del rezago anual =====
+  rezago rezago_si: 5 semillas en 45 s
+  rezago rezago_no: 5 semillas en 41 s
+  rezago rezago_si_ocultar_0.5: 5 semillas en 90 s
+                       prueba_MASE  prueba_sesgo  prueba_fuera_de_tiempo_MASE  prueba_fuera_de_tiempo_sesgo
+variante                                                                                                   
+rezago_si                 1.029006      1.500928                     1.702856                   -258.895645
+rezago_no                 0.967539    -22.552566                     1.099174                     13.656841
+rezago_si_ocultar_0.5     0.981718     40.371462                     1.122823                      4.849010
+
+===== búsqueda lineal =====
+  [lineal] 1/7 MASE val = 1.6794  {'lineal.alphas': [1.0]}
+  [lineal] 2/7 MASE val = 1.6126  {'lineal.alphas': [10.0]}
+  [lineal] 3/7 MASE val = 1.4522  {'lineal.alphas': [100.0]}
+  [lineal] 4/7 MASE val = 1.2645  {'lineal.alphas': [1000.0]}
+  [lineal] 5/7 MASE val = 1.2297  {'lineal.alphas': [10000.0]}
+  [lineal] 6/7 MASE val = 1.3988  {'lineal.alphas': [100000.0]}
+  [lineal] 7/7 MASE val = 1.6022  {'lineal.alphas': [1000000.0]}
+  mejor configuración 4: MASE validación 1.2297; 7 configuraciones en 29.8 s
+
+===== búsqueda ets =====
+  [ets] 1/18 MASE val = 1.2983  {'ets.tendencia': None, 'ets.amortiguada': False, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 84}
+  [ets] 2/18 MASE val = 1.2801  {'ets.tendencia': None, 'ets.amortiguada': False, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 168}
+  [ets] 3/18 MASE val = 1.2268  {'ets.tendencia': None, 'ets.amortiguada': False, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 336}
+  [ets] 4/18 MASE val = 1.3112  {'ets.tendencia': None, 'ets.amortiguada': False, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 84}
+  [ets] 5/18 MASE val = 1.2771  {'ets.tendencia': None, 'ets.amortiguada': False, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 168}
+  [ets] 6/18 MASE val = 1.2269  {'ets.tendencia': None, 'ets.amortiguada': False, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 336}
+  [ets] 7/18 MASE val = 1.4700  {'ets.tendencia': 'add', 'ets.amortiguada': False, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 84}
+  [ets] 8/18 MASE val = 1.3462  {'ets.tendencia': 'add', 'ets.amortiguada': False, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 168}
+  [ets] 9/18 MASE val = 1.2708  {'ets.tendencia': 'add', 'ets.amortiguada': False, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 336}
+  [ets] 10/18 MASE val = 1.6975  {'ets.tendencia': 'add', 'ets.amortiguada': False, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 84}
+  [ets] 11/18 MASE val = 1.3544  {'ets.tendencia': 'add', 'ets.amortiguada': False, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 168}
+  [ets] 12/18 MASE val = 1.3201  {'ets.tendencia': 'add', 'ets.amortiguada': False, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 336}
+  [ets] 13/18 MASE val = 1.3250  {'ets.tendencia': 'add', 'ets.amortiguada': True, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 84}
+  [ets] 14/18 MASE val = 1.2832  {'ets.tendencia': 'add', 'ets.amortiguada': True, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 168}
+  [ets] 15/18 MASE val = 1.2296  {'ets.tendencia': 'add', 'ets.amortiguada': True, 'ets.estacionalidad': 'add', 'ets.n_dias_historia': 336}
+  [ets] 16/18 MASE val = 1.4473  {'ets.tendencia': 'add', 'ets.amortiguada': True, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 84}
+  [ets] 17/18 MASE val = 1.2850  {'ets.tendencia': 'add', 'ets.amortiguada': True, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 168}
+  [ets] 18/18 MASE val = 1.2335  {'ets.tendencia': 'add', 'ets.amortiguada': True, 'ets.estacionalidad': 'mul', 'ets.n_dias_historia': 336}
+  mejor configuración 2: MASE validación 1.2268; 18 configuraciones en 875.8 s
+
+===== búsqueda mlp =====
+  [mlp] 1/30 MASE val = 1.2486  {'muestras.ventana_dias': 56, 'mlp.n_capas': 1, 'mlp.unidades': 64, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.004794743015713273, 'entrenamiento.weight_decay': 0.0014827532263178426, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 2/30 MASE val = 1.0894  {'muestras.ventana_dias': 56, 'mlp.n_capas': 2, 'mlp.unidades': 256, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.00045679584214011396, 'entrenamiento.weight_decay': 5.9649331725288946e-05, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 3/30 MASE val = 1.2069  {'muestras.ventana_dias': 28, 'mlp.n_capas': 1, 'mlp.unidades': 32, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.0002403713220439133, 'entrenamiento.weight_decay': 1.6360600002701744e-05, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 4/30 MASE val = 1.1804  {'muestras.ventana_dias': 56, 'mlp.n_capas': 2, 'mlp.unidades': 128, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.0051549781178590265, 'entrenamiento.weight_decay': 0.00015847266491007296, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 5/30 MASE val = 1.2087  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 256, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.001429268040042858, 'entrenamiento.weight_decay': 0.00037363159160703336, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 6/30 MASE val = 1.2415  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 256, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.00023473278305434852, 'entrenamiento.weight_decay': 1.1476197491699835e-05, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 7/30 MASE val = 1.0887  {'muestras.ventana_dias': 56, 'mlp.n_capas': 1, 'mlp.unidades': 256, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.00038318040844570944, 'entrenamiento.weight_decay': 0.0002914546817595058, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 8/30 MASE val = 1.3539  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 256, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.002599258171339452, 'entrenamiento.weight_decay': 4.6075694768762e-06, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 9/30 MASE val = 1.3805  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 64, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.004145301769693925, 'entrenamiento.weight_decay': 1.8858526145872942e-06, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 10/30 MASE val = 1.4000  {'muestras.ventana_dias': 28, 'mlp.n_capas': 1, 'mlp.unidades': 256, 'mlp.dropout': 0.3, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.003184637718710134, 'entrenamiento.weight_decay': 0.0039929024736673115, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 11/30 MASE val = 1.4147  {'muestras.ventana_dias': 28, 'mlp.n_capas': 3, 'mlp.unidades': 32, 'mlp.dropout': 0.3, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.009654733520717182, 'entrenamiento.weight_decay': 2.202567915221243e-05, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 12/30 MASE val = 1.0560  {'muestras.ventana_dias': 56, 'mlp.n_capas': 2, 'mlp.unidades': 256, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.0008531673126892579, 'entrenamiento.weight_decay': 1.1472266752418351e-05, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 13/30 MASE val = 1.2061  {'muestras.ventana_dias': 56, 'mlp.n_capas': 3, 'mlp.unidades': 64, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.00030138515117649265, 'entrenamiento.weight_decay': 1.0389281993200665e-06, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 14/30 MASE val = 1.3699  {'muestras.ventana_dias': 28, 'mlp.n_capas': 3, 'mlp.unidades': 32, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.00045972600339118765, 'entrenamiento.weight_decay': 0.0005795233288765719, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 15/30 MASE val = 1.2975  {'muestras.ventana_dias': 28, 'mlp.n_capas': 2, 'mlp.unidades': 128, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.0002515456050528091, 'entrenamiento.weight_decay': 0.0024290518026320158, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 16/30 MASE val = 1.1334  {'muestras.ventana_dias': 14, 'mlp.n_capas': 2, 'mlp.unidades': 256, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.0006676913754989607, 'entrenamiento.weight_decay': 0.00010127994810920568, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 17/30 MASE val = 1.1600  {'muestras.ventana_dias': 56, 'mlp.n_capas': 3, 'mlp.unidades': 128, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.003592882737197957, 'entrenamiento.weight_decay': 1.4300113516583386e-06, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 18/30 MASE val = 1.1586  {'muestras.ventana_dias': 28, 'mlp.n_capas': 3, 'mlp.unidades': 128, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.00272064587465077, 'entrenamiento.weight_decay': 0.0006458864090475094, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 19/30 MASE val = 1.2801  {'muestras.ventana_dias': 28, 'mlp.n_capas': 3, 'mlp.unidades': 64, 'mlp.dropout': 0.3, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.0005384771377731656, 'entrenamiento.weight_decay': 4.138878935906326e-05, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 20/30 MASE val = 1.1752  {'muestras.ventana_dias': 56, 'mlp.n_capas': 1, 'mlp.unidades': 64, 'mlp.dropout': 0.3, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.0020028463638314628, 'entrenamiento.weight_decay': 5.989898126009825e-05, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 21/30 MASE val = 1.0434  {'muestras.ventana_dias': 14, 'mlp.n_capas': 1, 'mlp.unidades': 256, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.00035542232562160193, 'entrenamiento.weight_decay': 5.802257852785611e-05, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 22/30 MASE val = 1.0450  {'muestras.ventana_dias': 56, 'mlp.n_capas': 1, 'mlp.unidades': 64, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.001380334323729915, 'entrenamiento.weight_decay': 8.689501090358962e-06, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 23/30 MASE val = 1.1875  {'muestras.ventana_dias': 56, 'mlp.n_capas': 3, 'mlp.unidades': 256, 'mlp.dropout': 0.3, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.0004255187825639975, 'entrenamiento.weight_decay': 5.24993268270782e-06, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 24/30 MASE val = 1.1536  {'muestras.ventana_dias': 56, 'mlp.n_capas': 1, 'mlp.unidades': 64, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.00016629489909733385, 'entrenamiento.weight_decay': 0.0002033804284844553, 'entrenamiento.batch': 64, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.5}
+  [mlp] 25/30 MASE val = 1.1843  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 128, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adamw', 'entrenamiento.lr': 0.0008747628476292287, 'entrenamiento.weight_decay': 0.005341187967828632, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 26/30 MASE val = 1.1656  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 256, 'mlp.dropout': 0.0, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.00013824017648515248, 'entrenamiento.weight_decay': 0.004875455651568696, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 27/30 MASE val = 1.2852  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 256, 'mlp.dropout': 0.3, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.0001271578449482329, 'entrenamiento.weight_decay': 4.210436590537454e-06, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 28/30 MASE val = 1.3099  {'muestras.ventana_dias': 14, 'mlp.n_capas': 3, 'mlp.unidades': 64, 'mlp.dropout': 0.1, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 4, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.008221351136263004, 'entrenamiento.weight_decay': 0.000503652910360003, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.0}
+  [mlp] 29/30 MASE val = 1.3574  {'muestras.ventana_dias': 56, 'mlp.n_capas': 3, 'mlp.unidades': 32, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'layernorm', 'mlp.dim_embedding_ruta': 2, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.00016224994487755667, 'entrenamiento.weight_decay': 2.477282247036859e-05, 'entrenamiento.batch': 128, 'muestras.usar_rezago_anual': True, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  [mlp] 30/30 MASE val = 1.2537  {'muestras.ventana_dias': 28, 'mlp.n_capas': 2, 'mlp.unidades': 256, 'mlp.dropout': 0.2, 'mlp.normalizacion': 'none', 'mlp.dim_embedding_ruta': 8, 'entrenamiento.optimizador': 'adam', 'entrenamiento.lr': 0.0027648049612531062, 'entrenamiento.weight_decay': 0.001469513130954637, 'entrenamiento.batch': 256, 'muestras.usar_rezago_anual': False, 'entrenamiento.prob_ocultar_rezago_anual': 0.25}
+  mejor configuración 20: MASE validación 1.0434; 30 configuraciones en 313.9 s
+
+===== búsqueda rnn =====

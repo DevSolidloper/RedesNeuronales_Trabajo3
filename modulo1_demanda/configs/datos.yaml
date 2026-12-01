@@ -56,3 +56,30 @@ salidas:
   dir_processed: "modulo1_demanda/data/processed"
   dir_figuras: "modulo1_demanda/figures"
   dir_resultados: "modulo1_demanda/resultados"
+
+# --- Calendario exógeno (festivos, puentes, temporadas) ---
+calendario:
+  config: "modulo1_demanda/configs/calendario.yaml"
+
+# --- Análisis descriptivo con hipótesis (eda.py). Usa solo las particiones indicadas (nunca 2025-2026) ---
+eda:
+  particiones_usadas: ["entrenamiento", "validacion", "prueba"]
+  ruta_descomposicion: "11001-50001"     # ruta (origen-destino) para la descomposición MSTL
+  periodos_mstl: [7, 365]                # periodos estacionales de la descomposición (semanal y anual)
+  n_bootstrap: 2000                      # remuestreos bootstrap por intervalo
+  nivel_ic: 0.95                         # nivel de los intervalos de confianza
+  semilla: 20260                         # semilla del generador aleatorio del bootstrap
+  bloque_dias: 7                         # longitud del bloque (días) del bootstrap por bloques circulares
+  ventana_control_dias: 30               # H2: controles = mismo día de la semana a +-N días del evento
+  min_controles: 2                       # H2: mínimo de días de control válidos por evento
+  excluir_fin_anio_en_h2: true           # H2: descarta eventos y controles dentro de la temporada de fin de año
+  semanas_control_antes_semana_santa: 2  # H3: semanas de control antes de Semana Santa
+  semanas_control_despues_semana_santa: 2  # H3: semanas de control después
+  mes_control_fin_anio: 11               # H4: mes de comparación (noviembre)
+  mes_control_vacaciones: 5              # H5: mes de comparación (mayo)
+  min_dias_grupo: 10                     # H4/H5/H6: mínimo de días válidos por grupo y año para entrar al análisis
+  ventana_media_movil_anual: 365         # H6: ventana (días) de la media móvil
+  min_periodos_media_movil: 300          # H6: mínimo de días válidos en la ventana
+  min_dias_mes: 15                       # H6: mínimo de días válidos para que un mes entre al promedio anual
+  suavizado_perfil_anual_dias: 7         # figura del perfil anual: media móvil centrada (días)
+  dpi: 150

@@ -1,0 +1,112 @@
+# Configuración del Módulo 2, Fase 2a: marco de entrenamiento, modelo de referencia y benchmark de costo (CPU).
+# Todas las rutas son relativas a la raíz del repositorio. Se sobreescribe con --set clave.sub=valor.
+
+rutas:
+  datos_config: "modulo2_conduccion/configs/datos.yaml"   # rutas de imágenes procesadas, inventario y partición
+  resultados: "modulo2_conduccion/resultados/modelos"     # una subcarpeta por corrida (nombre)
+  modelos: "modulo2_conduccion/models"                    # modelos entrenados (.pt / .joblib)
+  cache_pesos: "modulo2_conduccion/models/preentrenados"  # caché de pesos ImageNet de torchvision (no versionado)
+
+comun:
+  semilla: 42                   # semilla global (python, numpy, torch); se guarda junto a cada modelo
+  determinista: true            # torch.use_deterministic_algorithms(True)
+  hilos: 6                      # torch.set_num_threads (la CPU tiene 8 núcleos / 16 hilos); 6 mientras otro proceso comparte la CPU, 8 con la máquina libre
+  num_workers: 0                # procesos del DataLoader; 0 porque las imágenes están en RAM y el aumento va por lote
+
+# --- Entrada: imagen cuadrada de tamaño fijo ---
+entrada:
+  # letterbox: reduce la imagen completa a caber en el cuadrado y rellena con el color medio de ImageNet.
+  #   Es el valor por defecto: las imágenes son 4:3 horizontales (91 %), verticales de teléfono y 16:9; el teléfono
+  #   o la mano pueden estar cerca de los bordes y un recorte central podría eliminarlos. Costo: ~25 % de píxeles de relleno.
+  # recorte_central: lado menor al tamaño y recorte central (más detalle, pierde bordes).
+  # deformar: reescala a cuadrado sin conservar la proporción (distorsiona las formas).
+  modo: "letterbox"
+  media: [0.485, 0.456, 0.406]  # normalización ImageNet (también para la CNN desde cero, por simplicidad)
+  desviacion: [0.229, 0.224, 0.225]
+
+# --- Aumento de datos (solo entrenamiento, por lote, sin dependencias extra) ---
+aumento:
+  activo: true
+  volteo_horizontal: 0.0        # probabilidad. 0 por defecto: el volteo intercambia el lado del conductor/mano y puede
+                                # confundir giro y la mano que sostiene el teléfono (el dataset es de un país con volante a un solo lado)
+  rotacion_grados: 8.0          # rotación aleatoria uniforme en [-r, r]
+  escala: [0.9, 1.1]            # zoom aleatorio
+  traslacion: 0.05              # fracción del lado, en cada eje
+  brillo: 0.25                  # factor multiplicativo en [1-b, 1+b]
+  contraste: 0.25
+  saturacion: 0.15
+  borrado_aleatorio: 0.0        # probabilidad de borrar un rectángulo (2-15 % del área)
+
+# --- Entrenamiento (cnn_cero y transfer) ---
+entrenamiento:
+  batch: 32
+  epocas: 15
+  paciencia: 5                  # parada temprana: épocas sin mejora del F1 macro de validación
+  optimizador: "adamw"          # adamw | sgd
+  weight_decay: 0.0001
+  momentum: 0.9                 # solo sgd
+  scheduler: "coseno"           # coseno | plateau | ninguno
+  plateau_factor: 0.5           # solo plateau
+  plateau_paciencia: 2          # solo plateau
+  calentamiento_epocas: 1       # épocas de calentamiento lineal del lr (0 = sin calentamiento)
+  pesos_clase: false            # true: entropía cruzada con pesos inversamente proporcionales a la frecuencia
+  suavizado_etiquetas: 0.0      # label smoothing
+  recorte_gradiente: 0.0        # norma máxima del gradiente (0 = sin recorte)
+
+# --- CNN diseñada por nosotros: bloques conv-BN-ReLU-pool + GAP + dropout ---
+cnn_cero:
+  lado: 128                     # el benchmark mostró que 160 px con 4 etapas de 32-256 canales tarda ~41 min en 15 épocas
+  canales: [16, 32, 64, 128, 256]   # una etapa por elemento (profundidad = longitud; anchura = valores)
+  ancho_mult: 1.0               # multiplica todos los canales
+  convs_por_etapa: 1            # conv-BN-ReLU repetidas antes de cada pool
+  kernel: 3
+  dropout: 0.3
+  lr: 0.001
+
+# --- Transfer learning con red preentrenada (ImageNet) ---
+transfer:
+  base: "mobilenet_v3_large"    # mobilenet_v3_small | mobilenet_v3_large | efficientnet_b0 | resnet18
+  lado: 160                     # 160 px: ~15 min por corrida de 15 épocas en esta CPU (224 px: ~34 min; ver benchmark)
+  bloques_descongelados: 2      # número de bloques finales de la base que se ajustan (0 = base totalmente congelada)
+  dropout: 0.2                  # dropout antes de la capa lineal de la cabeza
+  lr_base: 0.0001               # lr de los bloques descongelados
+  lr_cabeza: 0.001              # lr de la cabeza nueva
+
+# --- Modelo de referencia: regresión logística sobre características de la base congelada (la misma de transfer) ---
+logistica:
+  lado: 160                     # igual que transfer.lado, para una comparación justa (sin aumento de datos)
+  C: [0.001, 0.01, 0.1, 1.0, 10.0]   # se elige en validación por F1 macro
+  max_iter: 2000
+  pesos_clase: false
+  tam_lote: 64
+
+# --- Atajo por metadatos: regresión logística solo con metadatos ---
+metadatos:
+  C: [0.01, 0.1, 1.0, 10.0, 100.0]
+  max_iter: 2000
+
+# --- Benchmark de costo (CPU) ---
+benchmark:
+  batch: 32
+  pasos_calentamiento: 2
+  pasos_medicion: 5
+  cnn_cero_lados: [128, 160, 224]
+  bases: ["mobilenet_v3_small", "mobilenet_v3_large", "efficientnet_b0", "resnet18"]
+  lados_transfer: [160, 224]
+  bloques: [0, 1, 2]
+  epocas_estimadas: 15
+  rapido:                       # --rapido: sobreescribe lo anterior para una medición corta
+    pasos_calentamiento: 1
+    pasos_medicion: 3
+    cnn_cero_lados: [128, 160]
+    bases: ["mobilenet_v3_small", "mobilenet_v3_large"]
+    lados_transfer: [160]
+    bloques: [0, 2]
+
+# --- Demo (< 2 minutos) ---
+demo:
+  modelo: "transfer"            # modelo guardado que se carga (transfer | cnn_cero); si no existe, entrena uno pequeño
+  n_imagenes: 300               # subconjunto de prueba (muestreo aleatorio con semilla)
+  semilla: 123
+  entrenar_si_falta: true
+  entrenamiento_rapido: {n_imagenes: 600, epocas: 2, lado: 96}
