@@ -11,6 +11,7 @@ Curso *Redes neuronales y algoritmos bioinspirados* — Universidad Nacional de 
 | Reporte técnico (blog) | https://rpubs.com/juan0911miranda/Trabajo3RNA (fuente: [`blog/blog_trabajo3.Rmd`](blog/blog_trabajo3.Rmd); versión en Markdown: [`reporte/informe_final.md`](reporte/informe_final.md)) |
 | Aplicación web | `streamlit run app/app.py` |
 | Video promocional | https://canva.link/bpgfo6vqn43mqgq |
+| Videos de contribución individual | https://canva.link/pv66hs8upjegurm |
 
 Los enlaces se mantienen en [`app/enlaces.yaml`](app/enlaces.yaml): de ahí los toman la aplicación, el reporte y el blog.
 Para publicar el blog en RPubs: `python reporte/ensamblar.py` y luego `Rscript blog/publicar.R` (o abrir el `.Rmd` en RStudio, *Knit* y *Publish*).

@@ -1,0 +1,10 @@
+name: Publish Document
+title:
+username:
+account: rpubs
+server: rpubs.com
+hostUrl: rpubs.com
+appId: https://api.rpubs.com/api/v1/document/1480136/19d07f60c1e74bf4ac40ee4d0cef8f41
+bundleId: https://api.rpubs.com/api/v1/document/1480136/19d07f60c1e74bf4ac40ee4d0cef8f41
+url: http://rpubs.com/juan0911miranda/1480136
+version: 1
