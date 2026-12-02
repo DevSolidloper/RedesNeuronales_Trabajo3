@@ -101,9 +101,10 @@ python -m modulo3_recomendacion.src.demo --set red_neuronal.dim_embedding=32
 python modulo1_demanda/src/experimento.py
 python modulo1_demanda/src/negocio.py              # preguntas de negocio: flota, conductores, valor del pronóstico (segundos)
 
-# Módulo 2
-python modulo2_conduccion/src/entrenar.py --modelo cnn_cero      # también: logistica, transfer
-python modulo2_conduccion/src/semillas.py --modelo cnn_cero --n 30
+# Módulo 2 (repetir buscar y semillas con --modelo transfer; detalles en modulo2_conduccion/README.md)
+python modulo2_conduccion/src/entrenar.py --modelo logistica     # referencia
+python modulo2_conduccion/src/buscar.py --modelo cnn_cero        # búsqueda aleatoria de hiperparámetros
+python modulo2_conduccion/src/semillas.py --modelo cnn_cero --config modulo2_conduccion/configs/mejor_cnn_cero.yaml --n 30
 python modulo2_conduccion/src/evaluar.py           # métricas, política de alertas, Grad-CAM y figuras (no reentrena)
 
 # Módulo 3: datos -> referencias -> búsqueda -> 30 semillas -> evaluación y figuras
