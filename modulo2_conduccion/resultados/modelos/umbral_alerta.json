@@ -1,0 +1,13 @@
+{
+  "umbral": 0.2,
+  "elegido_en": "validacion",
+  "modelo": "cnn_cero",
+  "clases_con_alerta": [
+    "escribir_telefono",
+    "hablar_telefono",
+    "otros"
+  ],
+  "costo_distraccion_no_detectada": 5.0,
+  "costo_falsa_alarma": 1.0,
+  "prevalencia_alerta_prueba": 0.5780553077609277
+}

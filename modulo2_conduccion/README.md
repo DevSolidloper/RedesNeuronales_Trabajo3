@@ -81,3 +81,21 @@ Lectura (a confirmar con más semillas): el atajo por metadatos está apenas por
 ## Benchmark de costo (CPU)
 
 `resultados/modelos/benchmark_costo.csv` (imágenes por segundo en paso de entrenamiento y en inferencia, tiempo por época y de una corrida de 15 épocas). **Medido con CPU compartida** (otro proceso ocupaba la CPU al 100 %), por lo que los tiempos están inflados; las filas de `cnn_cero` son de una arquitectura previa (4 etapas 32-256, más costosa que la actual de 5 etapas 16-256). Para repetirlo con la máquina libre: `benchmark.py --condicion cpu_libre` (o `--rapido` para una versión de ~2 min).
+
+## Evaluación final, alertas e interpretabilidad
+
+```bash
+python modulo2_conduccion/src/evaluar.py                       # con el modelo guardado; no reentrena
+python modulo2_conduccion/src/semillas.py --modelo cnn_cero --n 30
+```
+
+- `evaluar.py`: métricas por clase, matriz de confusión, falsas alarmas y distracciones no detectadas por cada 1.000 imágenes
+  según el umbral (el umbral se elige en validación con los costos de `alertas` en `configs/modelos.yaml`), 10 aciertos y 10
+  errores con Grad-CAM, curvas de aprendizaje y diagrama de la arquitectura. Salidas en `resultados/modelos/` (`evaluacion_final.md`,
+  `alertas_umbrales.csv`, `umbral_alerta.json`) y en `figures/`.
+- `inferencia.py`: carga del modelo, preparación de una imagen y Grad-CAM; lo usan `evaluar.py` y la aplicación.
+- `semillas.py`: repite la configuración final con varias semillas; registra cada una al terminar y se puede reanudar.
+- `diagnostico.py --paso {lote,pesos,logistica}`: comprobaciones del pipeline (los pesos de ImageNet cargan, la normalización
+  coincide con la oficial y las características son las de torchvision).
+
+`resultados/umbral_elegido.json` es el umbral de **deduplicación** de imágenes (pHash y coseno), no el de alerta.

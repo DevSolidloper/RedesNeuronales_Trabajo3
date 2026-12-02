@@ -1,0 +1,31 @@
+{
+  "modelo": "cnn_cero",
+  "n_semillas": 5,
+  "parametros_entrenables": 394389,
+  "estadisticas": {
+    "validacion_f1_macro": {
+      "media": 0.691579706135842,
+      "desv_est": 0.06700082659435457,
+      "mejor": 0.7613889807538234,
+      "peor": 0.5904897751351217
+    },
+    "prueba_f1_macro": {
+      "media": 0.5716151504477975,
+      "desv_est": 0.06810931525294565,
+      "mejor": 0.6315650784041793,
+      "peor": 0.4633291926063639
+    },
+    "prueba_exactitud": {
+      "media": 0.5941123996431757,
+      "desv_est": 0.049807829706132456,
+      "mejor": 0.6449598572702944,
+      "peor": 0.5307760927743087
+    },
+    "tiempo_s": {
+      "media": 231.77999999999997,
+      "desv_est": 91.29667025691573,
+      "mejor": 124.1,
+      "peor": 338.8
+    }
+  }
+}

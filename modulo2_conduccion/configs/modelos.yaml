@@ -12,6 +12,7 @@ comun:
   determinista: true            # torch.use_deterministic_algorithms(True)
   hilos: 6                      # torch.set_num_threads (la CPU tiene 8 núcleos / 16 hilos); 6 mientras otro proceso comparte la CPU, 8 con la máquina libre
   num_workers: 0                # procesos del DataLoader; 0 porque las imágenes están en RAM y el aumento va por lote
+  dispositivo: "cpu"            # cpu (por defecto, determinista) | mps (GPU de Apple) | cuda. Con mps/cuda usar comun.determinista=false
 
 # --- Entrada: imagen cuadrada de tamaño fijo ---
 entrada:
@@ -110,3 +111,18 @@ demo:
   semilla: 123
   entrenar_si_falta: true
   entrenamiento_rapido: {n_imagenes: 600, epocas: 2, lado: 96}
+
+# --- Evaluación final, política de alertas e interpretabilidad (src/evaluar.py y la app) ---
+evaluacion:
+  modelo: "auto"                # cnn_cero | transfer | auto (el de mayor F1 macro de validación entre los guardados)
+  n_ejemplos: 10                # imágenes bien clasificadas y mal clasificadas que se muestran con Grad-CAM
+  semilla_ejemplos: 7
+
+alertas:
+  # Grupo «con alerta»: comportamientos que apartan la vista o una mano del volante de forma sostenida.
+  # Grupo «sin alerta»: conducción segura y giro (el giro es una maniobra normal de conducción).
+  clases_con_alerta: ["escribir_telefono", "hablar_telefono", "otros"]
+  umbrales: [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
+  costo_distraccion_no_detectada: 5.0   # SUPUESTO: una distracción no detectada cuesta 5 veces una falsa alarma
+  costo_falsa_alarma: 1.0
+  umbral: "auto"                # número fijo, o "auto": el de menor costo en VALIDACIÓN (nunca se elige con la prueba)

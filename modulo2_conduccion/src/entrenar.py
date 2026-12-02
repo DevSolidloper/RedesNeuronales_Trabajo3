@@ -32,13 +32,24 @@ from common.reproducibilidad import Cronometro, contar_parametros, fijar_semilla
 
 
 # ------------------------------------------------------------------------------------ utilidades
+def dispositivo(cfg):
+    """cpu (por defecto, reproducible) o mps/cuda si se pide en comun.dispositivo y está disponible."""
+    d = str(cfg["comun"].get("dispositivo", "cpu"))
+    if d == "mps" and not torch.backends.mps.is_available():
+        d = "cpu"
+    if d == "cuda" and not torch.cuda.is_available():
+        d = "cpu"
+    return torch.device(d)
+
+
 @torch.no_grad()
 def predecir(modelo, ds, norm, batch):
     """Probabilidades (softmax) y pérdida media de entropía cruzada sobre un dataset, en modo eval."""
     modelo.eval()
+    dev = next(modelo.parameters()).device
     salidas, perdida = [], 0.0
     for i in range(0, len(ds), batch):
-        lg = modelo(norm(ds.x[i:i + batch]))
+        lg = modelo(norm(ds.x[i:i + batch]).to(dev)).cpu()
         perdida += nn.functional.cross_entropy(lg, ds.y[i:i + batch], reduction="sum").item()
         salidas.append(torch.softmax(lg, 1))
     return torch.cat(salidas).numpy(), perdida / len(ds)
@@ -122,17 +133,20 @@ def entrenar_logistica(cfg, cfg_datos, nombre):
 
 
 # ------------------------------------------------------------------------------------ redes (cnn_cero, transfer)
-def entrenar_red(cfg, cfg_datos, modelo_nombre, nombre, max_por_particion=None, preentrenado=True):
+def entrenar_red(cfg, cfg_datos, modelo_nombre, nombre, max_por_particion=None, preentrenado=True, datos=None, guardar_modelo=True):
     en = cfg["entrenamiento"]
     lado = cfg[modelo_nombre]["lado"]
     crono = Cronometro()
     log = Registro(carpeta_resultados(cfg, nombre))
     log(f"inicio {modelo_nombre} '{nombre}': hilos torch={cfg['comun']['hilos']}, épocas máx.={en['epocas']}, lado={lado}")
     with crono("carga_datos"):
-        datos = cargar_particiones(cfg, cfg_datos, lado, max_por_particion=max_por_particion, semilla=cfg["comun"]["semilla"])
+        if datos is None:
+            datos = cargar_particiones(cfg, cfg_datos, lado, max_por_particion=max_por_particion, semilla=cfg["comun"]["semilla"])
     clases = datos["entrenamiento"].clases
     tr, va, te = datos["entrenamiento"], datos["validacion"], datos["prueba"]
-    modelo = construir(cfg, modelo_nombre, len(clases), preentrenado=preentrenado)
+    dev = dispositivo(cfg)
+    modelo = construir(cfg, modelo_nombre, len(clases), preentrenado=preentrenado).to(dev)
+    log(f"dispositivo: {dev}")
     n_entrenables = contar_parametros(modelo)
     n_total = int(sum(p.numel() for p in modelo.parameters()))
     log(f"parámetros entrenables: {n_entrenables:,} de {n_total:,}")
@@ -159,7 +173,7 @@ def entrenar_red(cfg, cfg_datos, modelo_nombre, nombre, max_por_particion=None, 
     if en["pesos_clase"]:
         cnt = torch.bincount(tr.y, minlength=len(clases)).float()
         pesos = cnt.sum() / (len(clases) * cnt)
-    criterio = nn.CrossEntropyLoss(weight=pesos, label_smoothing=en["suavizado_etiquetas"])
+    criterio = nn.CrossEntropyLoss(weight=None if pesos is None else pesos.to(dev), label_smoothing=en["suavizado_etiquetas"])
     norm = Normalizar(cfg["entrada"]["media"], cfg["entrada"]["desviacion"])
     aug = AumentoLote(cfg) if cfg["aumento"]["activo"] else None
     gen = torch.Generator().manual_seed(cfg["comun"]["semilla"])
@@ -176,8 +190,8 @@ def entrenar_red(cfg, cfg_datos, modelo_nombre, nombre, max_por_particion=None, 
                 if len(ix) < 2:
                     continue    # BatchNorm no admite lotes de 1
                 x = tr.x[ix]
-                x = aug(x) if aug is not None else norm(x)
-                y = tr.y[ix]
+                x = (aug(x) if aug is not None else norm(x)).to(dev)   # el aumento se calcula en CPU y el lote pasa al dispositivo
+                y = tr.y[ix].to(dev)
                 lg = modelo(x)
                 loss = criterio(lg, y)
                 opt.zero_grad(set_to_none=True)
@@ -202,7 +216,7 @@ def entrenar_red(cfg, cfg_datos, modelo_nombre, nombre, max_por_particion=None, 
                   f"acc {mv['exactitud']:.3f} F1 {mv['f1_macro']:.4f} | {h['tiempo_epoca_s']:.0f}s")
             if mv["f1_macro"] > mejor_f1:
                 mejor_f1, mejor_epoca, sin_mejora = mv["f1_macro"], ep + 1, 0
-                mejor_estado = copy.deepcopy(modelo.state_dict())
+                mejor_estado = {k: v.detach().cpu().clone() for k, v in modelo.state_dict().items()}
             else:
                 sin_mejora += 1
                 if sin_mejora >= en["paciencia"]:
@@ -221,8 +235,10 @@ def entrenar_red(cfg, cfg_datos, modelo_nombre, nombre, max_por_particion=None, 
     (carpeta / "historia.json").write_text(json.dumps(historia, indent=2), encoding="utf-8")
     d = RAIZ / cfg["rutas"]["modelos"]
     d.mkdir(parents=True, exist_ok=True)
-    torch.save({"modelo": modelo_nombre, "config": cfg, "state_dict": modelo.state_dict(), "clases": clases, "lado": lado,
-                "mejor_epoca": mejor_epoca}, d / f"m2_{nombre}.pt")
+    if guardar_modelo:
+        torch.save({"modelo": modelo_nombre, "config": cfg, "state_dict": {k: v.cpu() for k, v in modelo.state_dict().items()},
+                    "clases": clases, "lado": lado, "mejor_epoca": mejor_epoca}, d / f"m2_{nombre}.pt")
+    metricas["historia"] = historia
     return metricas
 
 
