@@ -50,3 +50,6 @@ RNA-Trabajo-3-main/
 modulo2_conduccion/data/raw/
 modulo2_conduccion/models/preentrenados/
 modulo2_conduccion/data/processed/m2_embeddings.npy
+
+# Módulo 2: carpeta temporal de las corridas por semilla (se sobrescribe en cada semilla)
+modulo2_conduccion/resultados/modelos/semillas_tmp_*/

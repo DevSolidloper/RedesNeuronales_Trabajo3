@@ -6,6 +6,21 @@
 
 ---
 
+## 0. Actualización del 1 de diciembre de 2026 (noche): estado real
+
+**Las secciones 5 y 6 de este documento quedaron desactualizadas.** Estado actual:
+
+| Parte | Estado |
+|---|---|
+| Módulo 1 | ✅ Búsqueda de las 4 familias (RNN: 30 configuraciones con `epocas_max=40`), 30 semillas de MLP y RNN, ablación con 10 semillas, `comparacion_modelos.md`, figuras regeneradas y preguntas de negocio (`configs/operacion.yaml`, `src/operacion.py`, `src/negocio.py`, `resultados/negocio.md`). Pendiente: citar el artículo del CST sobre la jornada y verificar las fechas de los escalones de la Ley 2101. |
+| Módulo 2 | ✅ Diagnóstico cerrado (no es error de código: los pesos cargan, la normalización coincide; el problema es de generalización entre sesiones). ✅ Evaluación final, política de alertas, Grad-CAM, curvas y arquitectura (`src/evaluar.py`, `src/inferencia.py`). ⚠️ Semillas de la CNN: las que alcanzaron a correr (`resultados/modelos/semillas_cnn_cero.csv`; `src/semillas.py` se puede reanudar). ❌ Búsqueda de hiperparámetros de las redes y semillas del ajuste fino. |
+| Módulo 3 | ✅ Completo (Juan José). Se añadieron 5 perfiles de ejemplo y el README. Los resultados no se distinguen del azar y así se reporta. |
+| Aplicación | ✅ `streamlit run app/app.py`, tres pestañas completas. ❌ Falta publicarla y llenar `app/enlaces.yaml`. |
+| Reporte | ✅ `reporte/informe_final.md` (se genera con `python reporte/ensamblar.py` desde `reporte/partes/`). ❌ Faltan las secciones de uso de IA y la revisión de la cacería, los nombres del equipo, y publicarlo como blog. |
+| Videos | ❌ Pendientes. |
+
+Probado en un clon limpio en otra máquina (macOS, Apple M1, Python 3.14.6): pasan las pruebas y corren las tres demos y la aplicación.
+
 ## 1. Contexto
 
 - **Curso:** Redes neuronales y algoritmos bioinspirados, Universidad Nacional de Colombia, 2026-02. Trabajo 3: *Sistema inteligente integrado para pronóstico de demanda, seguridad vial y recomendación en una empresa de transporte*.
