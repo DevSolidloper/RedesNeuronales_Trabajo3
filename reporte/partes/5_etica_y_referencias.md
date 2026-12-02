@@ -2,7 +2,7 @@
 
 **Manejo de datos.** Los tres conjuntos son públicos. Los datos de despachos están agregados por terminal, ruta y hora y no contienen información personal. Las imágenes de conductores muestran rostros de personas identificables. Las usamos solo para investigación, en la versión reducida necesaria para reproducir los resultados, y un despliegue real exigiría datos propios con consentimiento. Los datos de recomendación son sintéticos y no corresponden a personas reales.
 
-**Privacidad de los conductores.** Una cámara en la cabina es vigilancia continua en el lugar de trabajo. Proponemos que la inferencia sea local, que no se almacenen imágenes salvo los eventos de alerta y por tiempo limitado, que los conductores conozcan el sistema, sus tasas de error y el uso de los datos, y que una alerta nunca derive por sí sola en una sanción: con 174 falsas alarmas por cada 1.000 imágenes (Tabla 7), una decisión disciplinaria automática sería injusta.
+**Privacidad de los conductores.** Una cámara en la cabina es vigilancia continua en el lugar de trabajo. Proponemos que la inferencia sea local, que no se almacenen imágenes salvo los eventos de alerta y por tiempo limitado, que los conductores conozcan el sistema, sus tasas de error y el uso de los datos, y que una alerta nunca derive por sí sola en una sanción: con {{M2_FA}} falsas alarmas por cada 1.000 imágenes (Tabla 7), una decisión disciplinaria automática sería injusta.
 
 **Privacidad de los usuarios.** El recomendador usa género y composición familiar. Antes de usarlos con clientes reales habría que justificar su necesidad, pedir consentimiento y permitir recomendaciones sin perfil (la opción de popularidad).
 
@@ -12,11 +12,29 @@
 
 ## 8. Uso de inteligencia artificial
 
-El registro de los principales *prompts* y la discusión de su impacto están en [`reporte/uso_ia.md`](uso_ia.md). _[Sección pendiente de completar por el equipo.]_
+Usamos herramientas de IA en todo el trabajo: un agente de código para los módulos y la primera versión de la aplicación, y Claude para auditar el repositorio frente al enunciado, completar experimentos, construir la aplicación final y redactar este reporte. El registro de los principales *prompts*, copiados literalmente, y su impacto está en [`reporte/uso_ia.md`](uso_ia.md).
+
+El balance es doble. La IA aportó velocidad y cobertura: sin ella no habríamos tenido verificación de fuga con cuatro criterios, evaluación con origen rodante ni 30 semillas en los tres módulos. Pero tiende a proponer lo habitual sin mirar los datos concretos (festivos en fecha fija, partición aleatoria por imagen) y a redactar conclusiones más optimistas de lo que sostienen las cifras. Dos conclusiones de este reporte son distintas de las que la IA escribió primero: que el recomendador no supera al azar y que el clasificador de imágenes varía mucho entre semillas. Las decisiones de diseño que condicionan los resultados (partición temporal, rutas, regla de información, citar normas desde la fuente primaria) las tomó el equipo.
 
 ## 9. Cacería de la alucinación
 
-Los hallazgos documentados, con *prompt*, respuesta, evidencia, corrección y lección, están en [`reporte/caceria_alucinacion.md`](caceria_alucinacion.md). _[Sección pendiente de revisión por el equipo.]_
+Documentamos nueve hallazgos en [`reporte/caceria_alucinacion.md`](caceria_alucinacion.md), cada uno con *prompt*, respuesta de la IA, sospecha, evidencia, corrección y lección. Cubren los tres módulos y la aplicación, y cuatro categorías (Tabla 13).
+
+| # | Módulo | Categoría | Error de la IA | Cómo se demostró |
+|---|---|---|---|---|
+| 1 | 3 | Código | Argumento obsoleto `labels` en el diagrama de caja | Firma de la versión instalada de Matplotlib |
+| 2 | 3 | Datos del mundo real | Tratar el catálogo como 1.000 destinos distintos | Conteo: 5 nombres repetidos 200 veces |
+| 3 | 3 | Matemáticas | Umbral de afinidad de 0,65 con muestreo de 4 negativos por positivo | La audiencia resultante era de 0 usuarios |
+| 4 | 1 | Datos del mundo real | Festivos colombianos en fecha fija | Ley 51 de 1983 y pruebas unitarias |
+| 5 | 2 | Conceptos | Partición aleatoria por imagen | 84 % de las imágenes evaluadas con un casi duplicado en entrenamiento |
+| 6 | 1 | Código | Temporada alta planeada desde un origen de pronóstico inexistente | La tabla salía vacía («∞») |
+| 7 | 3 | Conceptos | «Supera consistentemente» a popularidad | Un acierto de diferencia entre 324; el azar acierta 3,2 |
+| 8 | 1 | Conceptos | Cifra de resumen escrita antes de calcularla | Tabla de resultados del módulo |
+| 9 | Aplicación | Código | Umbral de deduplicación mostrado como umbral de alerta | Contenido del archivo y código que lo escribe |
+
+*Tabla 13. Hallazgos de la cacería de la alucinación. Fuente: elaboración propia.*
+
+La lección común es que los errores de la IA no se encuentran leyendo su respuesta, que siempre suena razonable, sino contrastándola con algo externo: los datos, la fuente primaria, una derivación o el azar.
 
 ## 10. Referencias
 

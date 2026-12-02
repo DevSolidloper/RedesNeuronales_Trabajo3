@@ -14,7 +14,7 @@ Universidad Nacional de Colombia, Facultad de Minas, Departamento de Ciencias de
 Una empresa de transporte intermunicipal necesita tres cosas: saber cuántos pasajeros tendrá en cada ruta durante los próximos 30 días y con qué flota atenderlos, detectar conductores distraídos y sugerir destinos a sus clientes. Construimos un módulo para cada problema y los integramos en una aplicación web. En cada uno comparamos redes neuronales con modelos de referencia sobre los mismos datos y particiones. Los resultados principales son:
 
 - **Demanda (Módulo 1).** Las redes sí aportan: el perceptrón multicapa reduce el MASE de prueba de 1,17 (el mejor modelo de referencia) a alrededor de 0,96, con poca variación entre 30 semillas. Dimensionar la flota con la red en lugar del modelo estadístico baja la demanda sin atender de 4,1 % a 1,2 %, y la red recurrente anticipa el pico de fin de año.
-- **Conducción distractiva (Módulo 2).** El resultado es modesto y lo reportamos así: evaluada con conductores y sesiones que el modelo no vio, nuestra red convolucional alcanza un F1 macro de 0,65 en su mejor corrida y varía mucho entre semillas (de {{M2_MIN}} a {{M2_MAX}} en {{M2_N}} repeticiones). Una partición aleatoria por imagen habría dado cifras muy superiores, pero infladas por fuga de información: el 84 % de las imágenes de validación y prueba tendría un casi duplicado en entrenamiento.
+- **Conducción distractiva (Módulo 2).** El resultado es modesto y lo reportamos así: evaluadas con conductores y sesiones que no vieron, las redes alcanzan un F1 macro de {{M2_MEJOR_MEDIA}} en promedio de 30 semillas ({{M2_MEJOR_RED}}), frente a {{M2_LOG_F1}} de la referencia. Una partición aleatoria por imagen habría dado cifras muy superiores, pero infladas por fuga de información: el 84 % de las imágenes de validación y prueba tendría un casi duplicado en entrenamiento.
 - **Recomendación (Módulo 3).** Ningún modelo supera de forma demostrable al azar. Los datos son sintéticos y las interacciones no tienen estructura aprovechable; la red neuronal solo aporta mayor cobertura del catálogo. Lo documentamos como un resultado negativo.
 
 La lección transversal es que la forma de evaluar pesa más que la arquitectura: dos de los tres módulos habrían mostrado resultados excelentes y falsos con una partición descuidada.
@@ -27,7 +27,7 @@ Una neurona calcula una combinación afín de sus entradas $\mathbf{x}\in\mathbb
 
 $$a = \phi(z), \qquad z = \mathbf{w}^\top \mathbf{x} + b .$$
 
-Una capa densa aplica lo mismo en forma matricial, $\mathbf{a}^{(l)} = \phi(\mathbf{W}^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)})$. Las activaciones que usamos son:
+Una capa densa aplica lo mismo en forma matricial, $\mathbf{a}^{(l)} = \phi(\mathbf{W}^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)})$. Las activaciones que usamos se resumen en la Tabla 1:
 
 | Activación | Definición | Dónde se usa |
 |---|---|---|

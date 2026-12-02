@@ -2,7 +2,7 @@
 
 ### 4.1 Caso de uso
 
-Una cámara fija en la cabina toma una imagen del conductor cada pocos segundos y un computador embebido la clasifica. Si la probabilidad de distracción supera un umbral durante varias imágenes seguidas, suena un aviso en la cabina; los eventos repetidos llegan al centro de control para retroalimentación posterior. Las restricciones son las del vehículo: cómputo limitado y sin GPU, sin conexión garantizada (la inferencia es local) y latencia de menos de un segundo. Por eso elegimos redes livianas: la red final tiene 394.389 parámetros y clasifica una imagen en menos de 10 ms en una CPU de portátil.
+Una cámara fija en la cabina toma una imagen del conductor cada pocos segundos y un computador embebido la clasifica. Si la probabilidad de distracción supera un umbral durante varias imágenes seguidas, suena un aviso en la cabina; los eventos repetidos llegan al centro de control para retroalimentación posterior. Las restricciones son las del vehículo: cómputo limitado y sin GPU, sin conexión garantizada (la inferencia es local) y latencia de menos de un segundo. Por eso elegimos redes livianas, que clasifican una imagen en pocos milisegundos en una CPU de portátil.
 
 ### 4.2 Datos
 
@@ -32,7 +32,7 @@ Las clases están razonablemente balanceadas (Figura 15) y la Figura 17 muestra 
 ![Figura 17](../modulo2_conduccion/figures/m2_ejemplos_clases.png)
 *Figura 17. Ejemplos representativos de cada clase. Fuente: imágenes de Afridi et al. (2024).*
 
-**Hipótesis sobre las clases difíciles.** Antes de modelar esperábamos que «otros» fuera la clase más difícil, por ser heterogénea (beber, voltear, somnolencia), que beber se confundiera con hablar por teléfono (mano cerca de la cara) y que escribir se confundiera con conducción segura cuando el teléfono queda bajo o tapado. La Sección 4.6 muestra que las tres se cumplieron.
+**Hipótesis sobre las clases difíciles.** Antes de modelar esperábamos que «otros» fuera la clase más difícil, por ser heterogénea (beber, voltear, somnolencia), que beber se confundiera con hablar por teléfono (mano cerca de la cara) y que escribir se confundiera con conducción segura cuando el teléfono queda bajo o tapado. La Sección 4.6 contrasta estas hipótesis con los errores del modelo.
 
 ### 4.3 Partición sin fuga de información
 
@@ -52,65 +52,62 @@ También verificamos que no hubiera un atajo por metadatos: una regresión logí
 
 ### 4.4 Modelos
 
-- **Referencia.** Regresión logística multinomial sobre las 960 características de una MobileNetV3-Large (Howard et al., 2019) preentrenada en ImageNet (Deng et al., 2009) y congelada, con imágenes de 160 px y la constante de regularización $C$ elegida en validación (4.805 parámetros entrenables).
-- **Red convolucional desde cero.** Cinco etapas de convolución 3×3, normalización por lotes, ReLU y *max-pooling* (16, 32, 64, 128 y 256 canales), promedio global, dropout de 0,3 y capa lineal; entrada de 128 px y 394.389 parámetros (Figura 19).
-- **Ajuste fino.** MobileNetV3-Large con los dos últimos bloques descongelados (957.685 parámetros entrenables de 2.976.757), tasa de aprendizaje de $10^{-4}$ en la base y $10^{-3}$ en la cabeza.
+- **Referencia.** Regresión logística multinomial sobre las 576 características de una MobileNetV3-Small (Howard et al., 2019) preentrenada en ImageNet (Deng et al., 2009) y congelada, con imágenes de 160 px y la constante de regularización $C$ elegida en validación entre siete valores (2.885 parámetros entrenables).
+- **Red convolucional desde cero.** Etapas de convolución 3×3, normalización por lotes, ReLU y *max-pooling*, seguidas de promedio global, dropout y una capa lineal, con entrada de 128 px. El número de etapas, los canales, el dropout y el aumento de datos se eligieron en la búsqueda.
+- **Ajuste fino.** La misma MobileNetV3-Small, descongelando entre 0 y 3 de sus bloques finales, con tasas de aprendizaje distintas para la base y la cabeza. Elegimos la variante Small por el caso de uso: es la más liviana de las que medimos (2 ms por imagen en CPU) y cabe en un computador embebido. Para abaratar el entrenamiento, las activaciones de los bloques que nunca se descongelan se calculan una sola vez y solo se entrenan los bloques finales sobre ellas; el modelo resultante es idéntico al completo en inferencia, a cambio de no usar aumento de datos sobre la imagen en el ajuste fino.
 
-Las dos redes usan AdamW, programación coseno con una época de calentamiento, hasta 15 épocas y parada temprana por F1 macro de validación. La imagen se reduce con *letterbox* (se conserva la proporción y se rellena) para no recortar el teléfono cuando está cerca del borde.
-
-![Figura 19](../modulo2_conduccion/figures/m2_arquitectura_cnn_cero.png)
-*Figura 19. Arquitectura de la red convolucional: forma de salida y parámetros por bloque. Fuente: elaboración propia.*
+Las dos redes usan AdamW, programación coseno con una época de calentamiento y parada temprana por F1 macro de validación. La imagen se reduce con *letterbox* (se conserva la proporción y se rellena) para no recortar el teléfono cuando está cerca del borde.
 
 **Fundamentación.** La convolución de una entrada $X$ con un filtro $K$ de tamaño $k\times k$ produce $Y_{c}(i,j)=b_c+\sum_{c'}\sum_{u,v}K_{c,c'}(u,v)\,X_{c'}(i+u,j+v)$; el *max-pooling* toma el máximo de cada ventana 2×2 y el promedio global reduce cada mapa a su media. La salida usa softmax, y la pérdida se deriva de la verosimilitud multinomial: si $y_i$ es la clase de la imagen $i$ y $p_{ik}$ la probabilidad predicha,
 
 $$\mathcal{L}(\theta)=\prod_i\prod_k p_{ik}^{\,\mathbb{1}[y_i=k]}\ \Rightarrow\ -\log\mathcal{L}=-\sum_i \log p_{i,y_i},$$
 
-que es la entropía cruzada. Su gradiente respecto de los logits es $p_{ik}-\mathbb{1}[y_i=k]$. En el ajuste fino los parámetros se dividen en $\theta=(\theta_{\text{cong}},\theta_{\text{base}},\theta_{\text{cab}})$: los primeros no se actualizan y los otros dos usan tasas distintas, $\eta_{\text{base}}<\eta_{\text{cab}}$, para no destruir lo aprendido en ImageNet. El aumento aplica a cada imagen una transformación afín aleatoria (rotación de ±8°, escala de 0,9 a 1,1, traslación de ±5 %) y cambios de brillo (±25 %), contraste (±25 %) y saturación (±15 %). No volteamos horizontalmente, porque cambia el lado del volante y la mano del teléfono.
+que es la entropía cruzada. Su gradiente respecto de los logits es $p_{ik}-\mathbb{1}[y_i=k]$. En el ajuste fino los parámetros se dividen en $\theta=(\theta_{\text{cong}},\theta_{\text{base}},\theta_{\text{cab}})$: los primeros no se actualizan y los otros dos usan tasas distintas, $\eta_{\text{base}}<\eta_{\text{cab}}$, para no destruir lo aprendido en ImageNet. El aumento de la red convolucional aplica a cada imagen una transformación afín aleatoria (rotación, escala de 0,9 a 1,1 y traslación de ±5 %), cambios de brillo (±25 %), contraste (±25 %) y saturación (±15 %) y, opcionalmente, el borrado de un rectángulo. No volteamos horizontalmente, porque cambia el lado del volante y la mano del teléfono.
 
 **Métricas.** Para la clase $k$: precisión $=TP_k/(TP_k+FP_k)$, sensibilidad $=TP_k/(TP_k+FN_k)$, $F1_k$ su media armónica; el F1 macro promedia los $F1_k$ sin ponderar y la exactitud es la fracción de aciertos.
 
-### 4.5 Comparación justa
+### 4.5 Búsqueda de hiperparámetros y comparación justa
 
-Los tres modelos usan el mismo preprocesamiento y las mismas particiones. La Tabla 5 reúne desempeño, complejidad y presupuesto.
+Los tres modelos usan el mismo preprocesamiento y las mismas particiones. Para cada red hicimos una búsqueda aleatoria en la que la configuración 0 es la de partida y las demás se muestrean del espacio; cada configuración se entrena con un máximo de 8 épocas y se compara por F1 macro de validación (Figura 20). En la red convolucional se buscaron la tasa de aprendizaje, el dropout, el número y ancho de las etapas, el decaimiento de pesos, el tamaño de lote, el suavizado de etiquetas, la rotación y el borrado aleatorio. En el ajuste fino, el número de bloques descongelados, las dos tasas de aprendizaje, el dropout, el decaimiento de pesos, el suavizado de etiquetas y el tamaño de lote.
 
-| Modelo | Exactitud | F1 macro | Parámetros entrenables | Configuraciones probadas | Tiempo de entrenamiento |
-|---|---|---|---|---|---|
-| Azar estratificado | 0,206 | 0,202 | — | — | — |
-| Regresión logística (referencia) | 0,486 | 0,483 | 4.805 | 5 valores de $C$ | 126 s |
-| Ajuste fino (MobileNetV3-Large) | 0,510 | 0,522 | 957.685 | 1 | 1.052 s |
-| CNN desde cero (semilla 42) | 0,657 | 0,653 | 394.389 | 1 | 797 s |
+![Figura 20](../modulo2_conduccion/figures/m2_busqueda.png)
+*Figura 20. F1 macro de validación de las configuraciones probadas en la búsqueda de cada red. Fuente: elaboración propia.*
 
-*Tabla 5. Desempeño en prueba, complejidad y presupuesto de búsqueda del Módulo 2 (una corrida por modelo, CPU). Fuente: elaboración propia.*
+{{M2_CONFIGS_FINALES}}
 
-{{M2_SEMILLAS}}
+Con la configuración final de cada red entrenamos 30 semillas. El modelo que se guarda y se despliega es el de la semilla con la **mediana** del F1 de validación, no el mejor, para no dar una imagen optimista. La Tabla 5 reúne desempeño, variabilidad, complejidad y presupuesto, y la Figura 21 muestra la dispersión entre semillas.
 
-Dos requisitos de la regla de comparación justa quedaron **incompletos** en este módulo y lo declaramos: no hicimos búsqueda de hiperparámetros de las redes (se entrenó una configuración por familia, por lo que no hay figura de búsqueda), y el ajuste fino no se repitió con varias semillas. Con una sola corrida del ajuste fino, el orden entre este y la CNN no es concluyente.
+{{M2_TABLA_COMPARACION}}
 
-![Figura 20](../modulo2_conduccion/figures/m2_curvas_aprendizaje.png)
-*Figura 20. Curvas de aprendizaje de las dos redes y época del modelo elegido por parada temprana. Fuente: elaboración propia.*
+*Tabla 5. Desempeño en prueba, complejidad y presupuesto de búsqueda del Módulo 2. Las redes se reportan como media ± desviación estándar de 30 semillas. Fuente: elaboración propia.*
 
-La Figura 20 muestra el problema de fondo: la pérdida de entrenamiento baja con suavidad mientras la de validación oscila con fuerza. Las dos redes superan 0,9 de exactitud en entrenamiento y quedan entre 0,5 y 0,7 en validación.
+![Figura 21](../modulo2_conduccion/figures/m2_semillas_boxplot.png)
+*Figura 21. F1 macro de prueba de las dos redes en 30 semillas, frente a la regresión logística. Fuente: elaboración propia.*
 
-**¿Por qué el ajuste fino rinde menos que la red desde cero?** Era lo contrario de lo esperado, así que lo diagnosticamos antes de aceptarlo. Comprobamos que los pesos de ImageNet se cargan (las redes preentrenadas reconocen «cinturón de seguridad» con confianza de 0,60 a 0,97 en nuestras fotos), que la normalización es idéntica a la oficial y que las características coinciden con las de la ruta estándar de torchvision. Ampliar la rejilla de $C$ no cambia el resultado: la logística elige aún más regularización ($C=10^{-4}$) y obtiene F1 de 0,77 en entrenamiento, 0,52 en validación y 0,46 en prueba; con ResNet-18 queda en 0,93, 0,42 y 0,47. No es un error de código: las características separan bien las sesiones vistas y generalizan mal a conductores nuevos. Queda por probar una resolución mayor (224 px), que descartamos por costo de cómputo.
+{{M2_LECTURA_COMPARACION}}
+
+![Figura 19](../modulo2_conduccion/figures/m2_curvas_aprendizaje.png)
+*Figura 19. Curvas de aprendizaje de las dos redes (semilla mediana) y época del modelo elegido por parada temprana. Fuente: elaboración propia.*
+
+La Figura 19 muestra el problema de fondo: la pérdida de entrenamiento baja con suavidad mientras la de validación oscila o sube desde las primeras épocas. Las redes aprenden casi a la perfección las sesiones que ven y generalizan mucho peor a las que no.
+
+**Diagnóstico de la transferencia.** Antes de aceptar que las características preentrenadas ayudaran tan poco, descartamos un error de implementación. Comprobamos que los pesos de ImageNet se cargan (las redes preentrenadas reconocen «cinturón de seguridad» con confianza de 0,60 a 0,97 en nuestras fotos), que la normalización es idéntica a la oficial y que las características coinciden con las de la ruta estándar de torchvision. También probamos bases más grandes con una rejilla amplia de $C$: con MobileNetV3-Large la logística obtiene F1 de 0,77 en entrenamiento, 0,52 en validación y 0,46 en prueba; con ResNet-18, 0,93, 0,42 y 0,47. No es un error de código: las características separan bien las sesiones vistas y generalizan mal a conductores nuevos.
 
 ### 4.6 Evaluación del modelo final
 
-Elegimos la red con mayor F1 macro de **validación** (la CNN desde cero). Sus resultados en prueba están en la Tabla 6 y la Figura 22.
+Elegimos la red con mayor F1 macro de **validación** entre los dos modelos finales: {{M2_FINAL_NOMBRE}} ({{M2_FINAL_PARAMS}} parámetros entrenables, Figura 22). Sus resultados en prueba están en la Tabla 6 y la Figura 23.
 
-| Clase | Precisión | Sensibilidad | F1 | n |
-|---|---|---|---|---|
-| Conducción segura | 0,584 | 0,718 | 0,644 | 266 |
-| Giro | 0,517 | 0,787 | 0,625 | 207 |
-| Escribir en el teléfono | 0,942 | 0,704 | 0,806 | 230 |
-| Hablar por teléfono | 0,962 | 0,647 | 0,773 | 232 |
-| Otros | 0,464 | 0,376 | 0,415 | 186 |
+![Figura 22]({{M2_ARQ_FIG}})
+*Figura 22. Arquitectura del modelo final: forma de salida y parámetros por bloque. Fuente: elaboración propia.*
 
-*Tabla 6. Métricas por clase en prueba de la CNN desde cero (exactitud 0,657; F1 macro 0,653). Fuente: elaboración propia.*
+{{M2_TABLA_CLASES}}
 
-![Figura 22](../modulo2_conduccion/figures/m2_matriz_confusion.png)
-*Figura 22. Matriz de confusión del mejor modelo en el conjunto de prueba. Fuente: elaboración propia.*
+*Tabla 6. Métricas por clase en prueba del modelo final (exactitud {{M2_ACC}}; F1 macro {{M2_F1}}). Fuente: elaboración propia.*
 
-Cuando el modelo predice uso del teléfono casi siempre acierta (precisión de 0,94 y 0,96), pero deja pasar cerca de un tercio de los casos. «Otros» es la clase más débil, como anticipamos.
+![Figura 23](../modulo2_conduccion/figures/m2_matriz_confusion.png)
+*Figura 23. Matriz de confusión del modelo final en el conjunto de prueba. Fuente: elaboración propia.*
+
+{{M2_LECTURA_CLASES}}
 
 **Interpretabilidad.** Usamos Grad-CAM (Selvaraju et al., 2017): para la clase $c$ y los mapas de activación $A^k$ de la última etapa convolucional, $\alpha_k^c=\frac{1}{Z}\sum_{i,j}\partial y^c/\partial A^k_{ij}$ y el mapa es $\text{ReLU}(\sum_k\alpha_k^cA^k)$. Lo elegimos porque no requiere modificar ni reentrenar la red y localiza la evidencia de una clase concreta. Las Figuras 24 y 25 muestran 10 aciertos y 10 errores.
 
@@ -120,34 +117,21 @@ Cuando el modelo predice uso del teléfono casi siempre acierta (precisión de 0
 ![Figura 25](../modulo2_conduccion/figures/m2_gradcam_errores.png)
 *Figura 25. Diez imágenes de prueba mal clasificadas (los dos errores más confiados de cada clase real) y su mapa Grad-CAM. Fuente: elaboración propia.*
 
-En los aciertos el modelo se apoya en el conductor: manos, volante, torso y la zona de la cara y el teléfono, no en el fondo del vehículo. Los errores tienen explicaciones reconocibles:
-
-- **«Otros» → hablar por teléfono** (dos casos): el conductor bebe de un vaso y la mano junto a la cara se parece a sostener un teléfono; el mapa se concentra en esa zona.
-- **Escribir o hablar → conducción segura** (cuatro casos): el teléfono es pequeño o queda tapado y, a 128 px, ocupa muy pocos píxeles; el modelo mira el volante y los brazos, que están en posición normal.
-- **Giro → «otros»** (dos casos): el brazo cruzado sobre el volante se confunde con alcanzar un objeto.
-- **Conducción segura → giro u «otros»** (dos casos): uno es una foto vertical tomada desde otro ángulo, distinto al de la mayoría del entrenamiento.
+{{M2_GRADCAM}}
 
 ### 4.7 Preguntas de negocio
 
-**1. Política de alertas.** Agrupamos *con alerta* escribir, hablar y «otros», porque en las tres el conductor aparta una mano o la vista de forma sostenida; y *sin alerta* conducción segura y giro, que es una maniobra normal. La alerta se dispara cuando $P(\text{alerta})=P(\text{escribir})+P(\text{hablar})+P(\text{otros})$ supera un umbral. La Tabla 7 y la Figura 23 muestran los errores por cada 1.000 imágenes de prueba (el 57,8 % son de clases con alerta).
+**1. Política de alertas.** Agrupamos *con alerta* escribir, hablar y «otros», porque en las tres el conductor aparta una mano o la vista de forma sostenida; y *sin alerta* conducción segura y giro, que es una maniobra normal. La alerta se dispara cuando $P(\text{alerta})=P(\text{escribir})+P(\text{hablar})+P(\text{otros})$ supera un umbral. La Tabla 7 y la Figura 99 muestran los errores por cada 1.000 imágenes de prueba (el {{M2_PREV}} % son de clases con alerta).
 
-| Umbral | Falsas alarmas por 1.000 | Distracciones no detectadas por 1.000 | Sensibilidad | Precisión |
-|---|---|---|---|---|
-| 0,05 | 299 | 3 | 0,995 | 0,658 |
-| 0,10 | 266 | 18 | 0,969 | 0,678 |
-| **0,20** | **174** | **77** | **0,867** | **0,742** |
-| 0,30 | 103 | 144 | 0,752 | 0,809 |
-| 0,50 | 45 | 187 | 0,676 | 0,898 |
-| 0,70 | 10 | 224 | 0,613 | 0,973 |
-| 0,90 | 0 | 279 | 0,517 | 1,000 |
+{{M2_TABLA_ALERTAS}}
 
 *Tabla 7. Errores de la alerta según el umbral en el conjunto de prueba. Fuente: elaboración propia.*
 
-![Figura 23](../modulo2_conduccion/figures/m2_alertas_umbral.png)
-*Figura 23. Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes según el umbral de alerta. Fuente: elaboración propia.*
+![Figura 99](../modulo2_conduccion/figures/m2_alertas_umbral.png)
+*Figura 99. Falsas alarmas y distracciones no detectadas por cada 1.000 imágenes según el umbral de alerta. Fuente: elaboración propia.*
 
-El umbral depende del costo relativo de cada error. Suponiendo que una distracción no detectada cuesta cinco veces una falsa alarma, el umbral de menor costo en **validación** es 0,20, que en prueba deja 77 distracciones sin detectar y 174 falsas alarmas por cada 1.000 imágenes. Con esas cifras no recomendamos una alerta sonora por imagen: 174 falsas alarmas por 1.000 harían que los conductores la ignoraran. Recomendamos exigir varias imágenes consecutivas sobre el umbral antes de avisar y usar el sistema para retroalimentación, no para sanciones automáticas.
+El umbral depende del costo relativo de cada error. Suponiendo que una distracción no detectada cuesta cinco veces una falsa alarma, el umbral de menor costo en **validación** es {{M2_UMBRAL}}, que en prueba deja {{M2_ND}} distracciones sin detectar y {{M2_FA}} falsas alarmas por cada 1.000 imágenes. Con esas cifras no recomendamos una alerta sonora por imagen, porque los conductores terminarían ignorándola. Recomendamos exigir varias imágenes consecutivas sobre el umbral antes de avisar y usar el sistema para retroalimentación, no para sanciones automáticas.
 
-**2. Generalización.** Esperamos que el desempeño **baje** en una flota colombiana, por tres razones: el modelo ya pierde cerca de 30 puntos de exactitud entre entrenamiento y prueba, es decir, al pasar a sesiones no vistas del mismo conjunto; las cabinas de buses intermunicipales, la posición de la cámara y la iluminación (noche, túneles, contraluz) difieren; y el origen de parte de las imágenes es incierto (Sección 4.2). Antes de implementar proponemos: (a) un piloto en pocos vehículos para recolectar y etiquetar imágenes propias con consentimiento de los conductores; (b) evaluar con partición **por conductor**; (c) medir falsas alarmas por hora de conducción, que es lo que percibe el conductor; y (d) reajustar el modelo con esos datos y repetir la medición.
+**2. Generalización.** Esperamos que el desempeño **baje** en una flota colombiana, por tres razones: el modelo ya pierde mucha exactitud entre entrenamiento y prueba, es decir, al pasar a sesiones no vistas del mismo conjunto; las cabinas de buses intermunicipales, la posición de la cámara y la iluminación (noche, túneles, contraluz) difieren; y el origen de parte de las imágenes es incierto (Sección 4.2). Antes de implementar proponemos: (a) un piloto en pocos vehículos para recolectar y etiquetar imágenes propias con consentimiento de los conductores; (b) evaluar con partición **por conductor**; (c) medir falsas alarmas por hora de conducción, que es lo que percibe el conductor; y (d) reajustar el modelo con esos datos y repetir la medición.
 
-**3. Medidas preventivas.** El uso del teléfono suma el 42 % de las imágenes y es lo que el modelo detecta con mayor precisión, así que las medidas de mayor efecto apuntan ahí: soporte fijo y manos libres obligatorios, bloqueo de notificaciones durante la marcha y pausas programadas para llamadas. Como «otros» (beber, voltear, somnolencia) es lo que peor detecta el modelo, esos riesgos no deben dejarse a la cámara: requieren pausas activas, hidratación en las paradas y control de jornada y descanso.
+**3. Medidas preventivas.** El uso del teléfono suma el 42 % de las imágenes, así que las medidas de mayor efecto apuntan ahí: soporte fijo y manos libres obligatorios, bloqueo de notificaciones durante la marcha y pausas programadas para llamadas. Como «otros» (beber, voltear, somnolencia) es una clase heterogénea y difícil de detectar, esos riesgos no deben dejarse a la cámara: requieren pausas activas, hidratación en las paradas y control de jornada y descanso.

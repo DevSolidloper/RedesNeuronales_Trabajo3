@@ -1,0 +1,9 @@
+En los aciertos el modelo se apoya en el conductor: manos, volante, brazos y torso, y la zona de la cabeza y la mano cuando habla por teléfono. No se apoya en el fondo del vehículo. Los errores tienen explicaciones reconocibles:
+
+- **Conducción segura → escribir** (dos casos): la conductora lleva las dos manos al volante y el mapa se concentra en la parte baja del volante y el regazo, que es donde suele estar el teléfono cuando se escribe. El modelo asocia esa zona con la clase y no distingue si hay un teléfono.
+- **Giro → «otros»** (dos casos): el conductor está inclinado o mira hacia un lado y el mapa cubre el torso. Es la confusión más frecuente del modelo: 90 de los 207 giros de prueba se clasifican como «otros», porque girar el cuerpo se parece a voltear o alcanzar un objeto.
+- **Escribir → conducción segura** (dos casos): en uno el teléfono es pequeño y queda junto al volante; el otro es una foto vertical tomada de frente, un ángulo distinto al de casi todo el entrenamiento.
+- **Hablar → escribir** (dos casos): el teléfono está en el oído del lado opuesto a la cámara y casi no se ve; el mapa se va a las manos y el volante.
+- **«Otros» → conducción segura o escribir** (dos casos): en uno el conductor voltea riendo con las manos en el volante, y en el otro bebe de un vaso.
+
+De las tres hipótesis de la Sección 4.2 se cumplieron dos: «otros» es la clase más débil, y escribir y conducción segura se confunden en ambos sentidos. La tercera no: beber casi nunca se confunde con hablar por teléfono (4 de 186 imágenes de «otros»). «Otros» se confunde sobre todo con conducción segura (79) y con giro (28).

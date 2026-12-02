@@ -12,7 +12,11 @@ Requisitos: al menos 5 hallazgos, al menos 1 por módulo, cubriendo al menos 3 c
 | 2 | Módulo 3 | Datos del mundo real | Agente de código IA | 2026-12-01 | Suposición de catálogo de 1.000 destinos únicos cuando el dataset repite 5 nombres base 200 veces |
 | 3 | Módulo 3 | Matemáticas | Agente de código IA | 2026-12-01 | Fijación de umbral de clasificación (`0.65`) sin calibrar la tasa base por muestreo negativo (`4:1`) |
 | 4 | Módulo 1 | Datos del mundo real | Agente de código IA | 2026-11-28 | Uso de calendario festivo genérico sin ajustar lunes festivos de la Ley Emiliani en Colombia |
-| 5 | Módulo 2 | Conceptos | Agente de código IA | 2026-11-29 | Partición aleatoria por imagen en lugar de agrupar por conductor (`Subject`), generando fuga de identidad |
+| 5 | Módulo 2 | Conceptos | Agente de código IA | 2026-11-29 | Partición aleatoria por imagen en lugar de agrupar las imágenes casi duplicadas de una misma sesión, generando fuga de información |
+| 6 | Módulo 1 | Código | Claude (aplicación de escritorio) | 2026-12-01 | Ventana de temporada alta planeada desde un origen de pronóstico que no existe; la tabla mostraba «∞» |
+| 7 | Módulo 3 | Conceptos | Agente de código IA / Claude | 2026-12-01 | Afirmar que la red «supera consistentemente» a popularidad cuando la diferencia es de un acierto entre 324 |
+| 8 | Módulo 1 | Conceptos | Claude (aplicación de escritorio) | 2026-12-01 | Resumen del reporte redactado antes de tener las cifras («reduce a la mitad… con una flota similar») |
+| 9 | Aplicación (Módulo 2) | Código | Agente de código IA / Claude | 2026-12-01 | La pestaña de conducción mostraba el umbral de deduplicación de imágenes como si fuera el umbral de alerta |
 
 ---
 
@@ -145,10 +149,91 @@ Una CNN simple alcanzaba >99 % de exactitud en validación en pocas épocas, un 
 4. **Evidencia que lo demuestra** (derivación, experimento o fuente primaria):
 
 
-El dataset captura secuencias de video de un mismo sujeto (subject) con el mismo vehículo, ropa e iluminación; dividir por fotograma permite que el modelo memorice la identidad del conductor (data leakage por grupo).
+El dataset contiene fotogramas casi consecutivos de las mismas sesiones (mismo conductor, vehículo, ropa e iluminación). Con una partición aleatoria por imagen, 1.225 de las 1.455 imágenes de validación y prueba (84 %) tienen un casi duplicado en entrenamiento según el hash perceptual (`modulo2_conduccion/resultados/verificacion_fuga.json`, bloque `particion_aleatoria_por_imagen`). El conjunto no trae identificador de conductor, así que no es posible agrupar por sujeto.
 
 5. **Corrección:**
-Se implementó partición estricta agrupada por sujeto (GroupShuffleSplit / partición disjunta de subject) y verificación automática en verificar_fuga.py.
+Se implementó una partición por grupos de imágenes casi duplicadas (hash exacto, pHash con distancia de Hamming ≤ 4, coseno de embeddings ≥ 0,95 y fecha EXIF a ≤ 2 s) en `particion.py`, con verificación automática en `verificar_fuga.py`: 0 pares cruzados entre particiones.
 6. **Lección aprendida:**
 Para tareas de visión con sujetos recurrentes, la partición debe ser a nivel de grupo (sujeto, vehículo, sesión) y no a nivel de muestra individual, para evitar sobreestimación de generalización.
-En problemas de visión por computador con múltiples tomas por individuo o cámara, la unidad de partición debe ser el grupo (subject), nunca la imagen individual.
+En problemas de visión por computador con múltiples tomas por individuo o cámara, la unidad de partición debe ser el grupo (sesión o conductor), nunca la imagen individual; cuando el conjunto no trae ese identificador, hay que construir los grupos por similitud.
+
+## Hallazgo 6 — Temporada alta planeada desde un origen de pronóstico inexistente
+
+- **Módulo:** Módulo 1 (`modulo1_demanda/src/negocio.py`)
+- **Categoría:** Código
+- **Herramienta y versión:** Claude (aplicación de escritorio, con acceso al equipo mediante Desktop Commander)
+- **Fecha:** 2026-12-01
+
+1. **Prompt utilizado (literal):**
+   ```
+   es hoy
+   ```
+   (Respuesta a la pregunta de la IA sobre la fecha de entrega; la IA pasó entonces a implementar las preguntas de negocio del Módulo 1.)
+2. **Parte relevante de la respuesta de la IA:**
+   ```python
+   org = (pd.Timestamp(ini) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+   t = t[(t["origen"] == org) & (t["fecha"] >= ini) & (t["fecha"] <= fin)]
+   ```
+3. **Cómo sospechamos que había un error:** la tabla de temporada alta salió con «∞» en los vehículos y conductores de todos los pares.
+4. **Evidencia que lo demuestra:** la IA supuso que existía un pronóstico hecho el día anterior a la ventana (2023-12-14). En la evaluación con origen rodante, los 30 días pronosticados deben caer dentro de la partición de prueba, que termina el 2023-12-31; por eso el último origen disponible es el 2023-12-01 y la selección quedaba vacía (`predicciones_rnn_final.csv`: el máximo de `origen` con `particion == "prueba"` es 2023-12-01).
+5. **Corrección:** se usa el origen más reciente anterior a la ventana cuyo horizonte de 30 días la cubre completa (`cubre[cubre < ini].max()`), y la tabla informa qué origen se usó.
+6. **Lección aprendida:** antes de filtrar por una fecha «obvia», comprobar que existe en los datos; un resultado vacío no debe convertirse en un valor por defecto sino en un error visible.
+
+## Hallazgo 7 — «Supera consistentemente» con un acierto de diferencia
+
+- **Módulo:** Módulo 3 (`reporte/informe_final.md`, versión del commit `c77f5ff`, y `app/app.py`)
+- **Categoría:** Conceptos
+- **Herramienta y versión:** texto generado por un agente de código IA; el error lo detectó Claude al auditar el repositorio
+- **Fecha:** 2026-12-01
+
+1. **Prompt utilizado (literal):** _[completar con el prompt con el que se pidió redactar la sección del Módulo 3 del informe]_
+2. **Parte relevante de la respuesta de la IA:**
+   ```
+   la Red Neuronal Híbrida supera consistentemente al filtrado colaborativo SVD en todos los cortes K ∈ {5, 10, 15, 20} y supera a Popularidad en precisión de ranking
+   k1.metric("NDCG@10 (Modelo Final)", ..., "+11.8% vs Popularidad")
+   ```
+3. **Cómo sospechamos que había un error:** las métricas eran del orden de 0,006, un valor muy bajo para hablar de ventajas porcentuales.
+4. **Evidencia que lo demuestra:** con 324 usuarios de prueba, un relevante por usuario y 1.000 destinos, recomendar 10 al azar acierta en promedio 324 × 10 / 1.000 = 3,2 usuarios. Popularidad acierta 4 (Recall@10 = 0,0123), la red desplegada 5 (0,0154) y la media de 30 semillas es 3,8 (0,0116 ± 0,0063; `resumen_semillas.json`). El «+11,8 %» equivale a un acierto.
+5. **Corrección:** el reporte y la aplicación dicen ahora que ningún modelo se distingue del azar y muestran la media y la desviación entre semillas junto al modelo desplegado.
+6. **Lección aprendida:** traducir toda métrica pequeña a conteos (aciertos sobre el total) y compararla con el azar y con la variación entre semillas antes de escribir una conclusión.
+
+## Hallazgo 8 — Cifra de resumen escrita antes de calcularla
+
+- **Módulo:** Módulo 1 (`reporte/partes/0_resumen_y_fundamentos.md`)
+- **Categoría:** Conceptos
+- **Herramienta y versión:** Claude (aplicación de escritorio)
+- **Fecha:** 2026-12-01
+
+1. **Prompt utilizado (literal):**
+   ```
+   es hoy
+   ```
+   (La IA redactó el resumen del reporte mientras las 30 semillas de la red recurrente seguían corriendo.)
+2. **Parte relevante de la respuesta de la IA:**
+   ```
+   Dimensionar la flota con la red en lugar del modelo estadístico reduce a la mitad los pasajeros sin atender con una flota similar.
+   ```
+3. **Cómo sospechamos que había un error:** la frase se escribió antes de que terminaran los experimentos; al regenerar `negocio.md` las cifras no coincidían.
+4. **Evidencia que lo demuestra:** `modulo1_demanda/resultados/negocio.md`: con el pronóstico puntual, la red deja sin atender 5.715 pasajeros por plan (1,16 %) y Holt-Winters 20.243 (4,09 %), es decir, una reducción del 72 %, no «la mitad»; y la flota no es «similar»: la red deja 734 vehículos-día sobrantes frente a 580 (27 % más).
+5. **Corrección:** el resumen dice ahora que la demanda sin atender baja de 4,1 % a 1,2 %, y la Tabla 5 del reporte muestra también los vehículos sobrantes.
+6. **Lección aprendida:** ninguna cifra entra al resumen hasta que exista en un archivo de resultados; las frases cualitativas («similar», «la mitad») deben poder trazarse a un número.
+
+## Hallazgo 9 — Umbral de deduplicación presentado como umbral de alerta
+
+- **Módulo:** Aplicación web, pestaña del Módulo 2 (`app/app.py`, versión del commit `c77f5ff`)
+- **Categoría:** Código
+- **Herramienta y versión:** código generado por un agente de código IA; el error lo detectó Claude al auditar el repositorio
+- **Fecha:** 2026-12-01
+
+1. **Prompt utilizado (literal):** _[completar con el prompt con el que se pidió generar la aplicación]_
+2. **Parte relevante de la respuesta de la IA:**
+   ```python
+   umbral_path = m2_res / "umbral_elegido.json"
+   st.subheader("Umbral óptimo y métricas de operación")
+   st.json(json.loads(umbral_path.read_text(encoding="utf-8")))
+   ```
+3. **Cómo sospechamos que había un error:** el archivo mostrado contenía las claves `phash`, `coseno` y `exif_segundos`, que no son probabilidades ni métricas de operación.
+4. **Evidencia que lo demuestra:** `umbral_elegido.json` lo escribe `modulo2_conduccion/src/particion.py` (línea que guarda `elegido`) y es el umbral para agrupar imágenes casi duplicadas. En ese momento no existía ninguna política de alertas en el repositorio.
+5. **Corrección:** la política de alertas se implementó en `src/evaluar.py` (umbral elegido en validación, guardado en `resultados/modelos/umbral_alerta.json`) y la pestaña usa ese archivo.
+6. **Lección aprendida:** un nombre de archivo parecido no garantiza el contenido; abrir el archivo y rastrear quién lo escribe antes de mostrarlo.
+
