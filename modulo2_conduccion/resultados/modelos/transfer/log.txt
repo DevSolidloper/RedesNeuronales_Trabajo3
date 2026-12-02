@@ -1,7 +1,2 @@
-# reconstruido a partir de historia.json (la corrida se hizo antes de añadir el log en vivo)
-época 1: loss 1.1695 acc 0.580 | val loss 1.1701 acc 0.540 F1 0.5544 | 201s
-época 2: loss 0.5652 acc 0.810 | val loss 0.9081 acc 0.614 F1 0.6335 | 218s
-época 3: loss 0.3273 acc 0.895 | val loss 1.1564 acc 0.513 F1 0.5371 | 282s
-época 4: loss 0.2272 acc 0.924 | val loss 1.0335 acc 0.586 F1 0.5884 | 140s
-época 5: loss 0.1978 acc 0.929 | val loss 1.2860 acc 0.515 F1 0.5314 | 100s
-época 6: loss 0.1659 acc 0.947 | val loss 1.3780 acc 0.500 F1 0.5082 | 110s
+22:32:46 inicio transfer (caché) 'tmp_transfer_s8': base mobilenet_v3_small, 3 bloques descongelados, 647,525 parámetros entrenables de 929,893, mps
+22:34:35 mejor época 6 de 10: F1 macro de validación 0.5827

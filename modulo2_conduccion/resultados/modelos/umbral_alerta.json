@@ -1,5 +1,5 @@
 {
-  "umbral": 0.2,
+  "umbral": 0.3,
   "elegido_en": "validacion",
   "modelo": "cnn_cero",
   "clases_con_alerta": [

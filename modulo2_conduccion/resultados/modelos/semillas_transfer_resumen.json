@@ -1,0 +1,31 @@
+{
+  "modelo": "transfer",
+  "n_semillas": 30,
+  "parametros_entrenables": 647525,
+  "estadisticas": {
+    "validacion_f1_macro": {
+      "media": 0.5793756716649725,
+      "desv_est": 0.032487463793412975,
+      "mejor": 0.6319968862571332,
+      "peor": 0.4906694833085348
+    },
+    "prueba_f1_macro": {
+      "media": 0.5129072704434177,
+      "desv_est": 0.028280616314185672,
+      "mejor": 0.5673404282359014,
+      "peor": 0.44331808985592147
+    },
+    "prueba_exactitud": {
+      "media": 0.49946476360392517,
+      "desv_est": 0.02932485524142458,
+      "mejor": 0.5611061552185549,
+      "peor": 0.42462087421944694
+    },
+    "tiempo_s": {
+      "media": 85.58333333333336,
+      "desv_est": 21.982392379189392,
+      "mejor": 54.8,
+      "peor": 115.8
+    }
+  }
+}

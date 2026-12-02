@@ -1,0 +1,4 @@
+{
+  "semilla": 28,
+  "criterio": "mediana del F1 macro de validación"
+}

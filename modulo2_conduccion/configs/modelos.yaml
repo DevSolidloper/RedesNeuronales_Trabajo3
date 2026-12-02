@@ -66,17 +66,23 @@ cnn_cero:
 
 # --- Transfer learning con red preentrenada (ImageNet) ---
 transfer:
-  base: "mobilenet_v3_large"    # mobilenet_v3_small | mobilenet_v3_large | efficientnet_b0 | resnet18
-  lado: 160                     # 160 px: ~15 min por corrida de 15 épocas en esta CPU (224 px: ~34 min; ver benchmark)
+  base: "mobilenet_v3_small"    # mobilenet_v3_small | mobilenet_v3_large | efficientnet_b0 | resnet18
+                                # Se usa la variante Small: es la más liviana (2 ms por imagen en CPU según el benchmark), acorde con el
+                                # cómputo embebido del caso de uso, y permite repetir el entrenamiento con 30 semillas.
+  lado: 160                     # 160 px (224 px duplica el costo; ver benchmark)
   bloques_descongelados: 2      # número de bloques finales de la base que se ajustan (0 = base totalmente congelada)
   dropout: 0.2                  # dropout antes de la capa lineal de la cabeza
   lr_base: 0.0001               # lr de los bloques descongelados
   lr_cabeza: 0.001              # lr de la cabeza nueva
+  cache_activaciones: true      # true: las activaciones de los bloques que nunca se descongelan se calculan una sola vez y solo se
+                                # entrenan los bloques finales y la cabeza sobre ellas (src/transfer_cache.py). Es equivalente al modelo
+                                # completo en inferencia; a cambio, el ajuste fino no usa aumento de datos sobre la imagen.
+  cache_bloques_cola: 3         # bloques finales que quedan fuera de la caché (máximo de bloques_descongelados)
 
 # --- Modelo de referencia: regresión logística sobre características de la base congelada (la misma de transfer) ---
 logistica:
   lado: 160                     # igual que transfer.lado, para una comparación justa (sin aumento de datos)
-  C: [0.001, 0.01, 0.1, 1.0, 10.0]   # se elige en validación por F1 macro
+  C: [0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]   # se elige en validación por F1 macro (rejilla ampliada tras el diagnóstico)
   max_iter: 2000
   pesos_clase: false
   tam_lote: 64
@@ -126,3 +132,33 @@ alertas:
   costo_distraccion_no_detectada: 5.0   # SUPUESTO: una distracción no detectada cuesta 5 veces una falsa alarma
   costo_falsa_alarma: 1.0
   umbral: "auto"                # número fijo, o "auto": el de menor costo en VALIDACIÓN (nunca se elige con la prueba)
+
+# --- Búsqueda aleatoria de hiperparámetros (src/buscar.py) ---
+# La configuración 0 es siempre la de este archivo (base); las demás se muestrean del espacio. Cada configuración se entrena
+# con fidelidad reducida (busqueda.epocas) y se elige la de mayor F1 macro de VALIDACIÓN. La configuración ganadora se guarda
+# en configs/mejor_<modelo>.yaml con entrenamiento.epocas = epocas_final, y con ella se corren las 30 semillas (src/semillas.py).
+busqueda:
+  semilla: 2026
+  epocas: 8
+  paciencia: 3
+  epocas_final: 10
+  paciencia_final: 4
+  presupuesto: {cnn_cero: 4, transfer: 16}
+  espacios:
+    cnn_cero:
+      cnn_cero.lr: {tipo: logunif, min: 0.0003, max: 0.003}
+      cnn_cero.dropout: {tipo: elegir, valores: [0.2, 0.3, 0.5]}
+      cnn_cero.canales: {tipo: elegir, valores: [[16, 32, 64, 128, 256], [16, 32, 64, 128], [24, 48, 96, 192, 256]]}
+      entrenamiento.weight_decay: {tipo: logunif, min: 0.00001, max: 0.001}
+      entrenamiento.batch: {tipo: elegir, valores: [32, 64]}
+      entrenamiento.suavizado_etiquetas: {tipo: elegir, valores: [0.0, 0.1]}
+      aumento.rotacion_grados: {tipo: elegir, valores: [0.0, 8.0, 15.0]}
+      aumento.borrado_aleatorio: {tipo: elegir, valores: [0.0, 0.25]}
+    transfer:
+      transfer.bloques_descongelados: {tipo: elegir, valores: [0, 1, 2, 3]}
+      transfer.lr_base: {tipo: logunif, min: 0.00003, max: 0.0003}
+      transfer.lr_cabeza: {tipo: logunif, min: 0.0003, max: 0.003}
+      transfer.dropout: {tipo: elegir, valores: [0.2, 0.4, 0.6]}
+      entrenamiento.weight_decay: {tipo: logunif, min: 0.00001, max: 0.01}
+      entrenamiento.suavizado_etiquetas: {tipo: elegir, valores: [0.0, 0.1]}
+      entrenamiento.batch: {tipo: elegir, valores: [32, 64]}

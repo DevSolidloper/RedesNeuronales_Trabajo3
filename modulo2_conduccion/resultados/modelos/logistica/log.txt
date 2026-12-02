@@ -1,0 +1,11 @@
+22:12:54 inicio logística sobre base mobilenet_v3_small a 160 px
+22:14:57 características entrenamiento: (5018, 576)
+22:15:22 características validacion: (1137, 576)
+22:15:46 características prueba: (1121, 576)
+22:15:46 C=1e-05: F1 macro val 0.2769, exactitud 0.3624
+22:15:46 C=0.0001: F1 macro val 0.5256, exactitud 0.5277
+22:15:47 C=0.001: F1 macro val 0.5019, exactitud 0.4793
+22:15:47 C=0.01: F1 macro val 0.5038, exactitud 0.4828
+22:15:47 C=0.1: F1 macro val 0.4906, exactitud 0.4749
+22:15:47 C=1.0: F1 macro val 0.4704, exactitud 0.4591
+22:15:47 C=10.0: F1 macro val 0.4645, exactitud 0.4565

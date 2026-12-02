@@ -7,8 +7,9 @@ config:
   comun:
     semilla: 42
     determinista: true
-    hilos: 8
+    hilos: 2
     num_workers: 0
+    dispositivo: cpu
   entrada:
     modo: letterbox
     media:
@@ -59,15 +60,19 @@ config:
     dropout: 0.3
     lr: 0.001
   transfer:
-    base: mobilenet_v3_large
+    base: mobilenet_v3_small
     lado: 160
     bloques_descongelados: 2
     dropout: 0.2
     lr_base: 0.0001
     lr_cabeza: 0.001
+    cache_activaciones: true
+    cache_bloques_cola: 3
   logistica:
     lado: 160
     C:
+    - 1.0e-05
+    - 0.0001
     - 0.001
     - 0.01
     - 0.1
@@ -105,6 +110,20 @@ config:
     - 1
     - 2
     epocas_estimadas: 15
+    rapido:
+      pasos_calentamiento: 1
+      pasos_medicion: 3
+      cnn_cero_lados:
+      - 128
+      - 160
+      bases:
+      - mobilenet_v3_small
+      - mobilenet_v3_large
+      lados_transfer:
+      - 160
+      bloques:
+      - 0
+      - 2
   demo:
     modelo: transfer
     n_imagenes: 300
@@ -114,4 +133,127 @@ config:
       n_imagenes: 600
       epocas: 2
       lado: 96
+  evaluacion:
+    modelo: auto
+    n_ejemplos: 10
+    semilla_ejemplos: 7
+  alertas:
+    clases_con_alerta:
+    - escribir_telefono
+    - hablar_telefono
+    - otros
+    umbrales:
+    - 0.05
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    - 0.6
+    - 0.7
+    - 0.8
+    - 0.9
+    - 0.95
+    costo_distraccion_no_detectada: 5.0
+    costo_falsa_alarma: 1.0
+    umbral: auto
+  busqueda:
+    semilla: 2026
+    epocas: 8
+    paciencia: 3
+    epocas_final: 10
+    paciencia_final: 4
+    presupuesto:
+      cnn_cero: 8
+      transfer: 16
+    espacios:
+      cnn_cero:
+        cnn_cero.lr:
+          tipo: logunif
+          min: 0.0003
+          max: 0.003
+        cnn_cero.dropout:
+          tipo: elegir
+          valores:
+          - 0.2
+          - 0.3
+          - 0.5
+        cnn_cero.canales:
+          tipo: elegir
+          valores:
+          - - 16
+            - 32
+            - 64
+            - 128
+            - 256
+          - - 16
+            - 32
+            - 64
+            - 128
+          - - 24
+            - 48
+            - 96
+            - 192
+            - 256
+        entrenamiento.weight_decay:
+          tipo: logunif
+          min: 1.0e-05
+          max: 0.001
+        entrenamiento.batch:
+          tipo: elegir
+          valores:
+          - 32
+          - 64
+        entrenamiento.suavizado_etiquetas:
+          tipo: elegir
+          valores:
+          - 0.0
+          - 0.1
+        aumento.rotacion_grados:
+          tipo: elegir
+          valores:
+          - 0.0
+          - 8.0
+          - 15.0
+        aumento.borrado_aleatorio:
+          tipo: elegir
+          valores:
+          - 0.0
+          - 0.25
+      transfer:
+        transfer.bloques_descongelados:
+          tipo: elegir
+          valores:
+          - 0
+          - 1
+          - 2
+          - 3
+        transfer.lr_base:
+          tipo: logunif
+          min: 3.0e-05
+          max: 0.0003
+        transfer.lr_cabeza:
+          tipo: logunif
+          min: 0.0003
+          max: 0.003
+        transfer.dropout:
+          tipo: elegir
+          valores:
+          - 0.2
+          - 0.4
+          - 0.6
+        entrenamiento.weight_decay:
+          tipo: logunif
+          min: 1.0e-05
+          max: 0.01
+        entrenamiento.suavizado_etiquetas:
+          tipo: elegir
+          valores:
+          - 0.0
+          - 0.1
+        entrenamiento.batch:
+          tipo: elegir
+          valores:
+          - 32
+          - 64
 modelo: logistica

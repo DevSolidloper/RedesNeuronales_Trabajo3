@@ -82,20 +82,35 @@ Lectura (a confirmar con más semillas): el atajo por metadatos está apenas por
 
 `resultados/modelos/benchmark_costo.csv` (imágenes por segundo en paso de entrenamiento y en inferencia, tiempo por época y de una corrida de 15 épocas). **Medido con CPU compartida** (otro proceso ocupaba la CPU al 100 %), por lo que los tiempos están inflados; las filas de `cnn_cero` son de una arquitectura previa (4 etapas 32-256, más costosa que la actual de 5 etapas 16-256). Para repetirlo con la máquina libre: `benchmark.py --condicion cpu_libre` (o `--rapido` para una versión de ~2 min).
 
-## Evaluación final, alertas e interpretabilidad
+## Búsqueda, semillas, evaluación final, alertas e interpretabilidad
 
 ```bash
-python modulo2_conduccion/src/evaluar.py                       # con el modelo guardado; no reentrena
-python modulo2_conduccion/src/semillas.py --modelo cnn_cero --n 30
+python modulo2_conduccion/src/buscar.py --modelo cnn_cero       # búsqueda aleatoria -> configs/mejor_cnn_cero.yaml
+python modulo2_conduccion/src/buscar.py --modelo transfer       # ídem -> configs/mejor_transfer.yaml
+python modulo2_conduccion/src/semillas.py --modelo cnn_cero --config modulo2_conduccion/configs/mejor_cnn_cero.yaml --n 30
+python modulo2_conduccion/src/semillas.py --modelo transfer --config modulo2_conduccion/configs/mejor_transfer.yaml --n 30
+python modulo2_conduccion/src/entrenar.py --modelo logistica    # referencia
+python modulo2_conduccion/src/evaluar.py                        # con el modelo guardado; no reentrena
 ```
 
+- `buscar.py`: la configuración 0 es la base de `configs/modelos.yaml` y las demás se muestrean de `busqueda.espacios`; cada una se
+  entrena con `busqueda.epocas` épocas y se compara por F1 macro de validación. Registra `resultados/modelos/busqueda_<modelo>.csv`
+  y `presupuesto_busqueda.json` (configuraciones y tiempo) y dibuja `figures/m2_busqueda.png`. Presupuesto usado: 4 configuraciones
+  de la CNN y 16 del ajuste fino. `--desde-csv` cierra una búsqueda con las configuraciones ya registradas.
+- `semillas.py`: 30 semillas de la configuración final; cada una se registra al terminar (se puede reanudar). El modelo final
+  (`models/m2_<modelo>.pt` y `resultados/modelos/<modelo>/`) es el de la semilla con la mediana del F1 de validación.
+- `transfer_cache.py`: ajuste fino sobre activaciones en caché (`transfer.cache_activaciones`): los bloques congelados se evalúan una
+  vez y solo se entrenan los bloques finales. Idéntico al modelo completo en inferencia; sin aumento de datos sobre la imagen.
 - `evaluar.py`: métricas por clase, matriz de confusión, falsas alarmas y distracciones no detectadas por cada 1.000 imágenes
-  según el umbral (el umbral se elige en validación con los costos de `alertas` en `configs/modelos.yaml`), 10 aciertos y 10
-  errores con Grad-CAM, curvas de aprendizaje y diagrama de la arquitectura. Salidas en `resultados/modelos/` (`evaluacion_final.md`,
-  `alertas_umbrales.csv`, `umbral_alerta.json`) y en `figures/`.
+  según el umbral (se elige en validación con los costos de `alertas`), 10 aciertos y 10 errores con Grad-CAM, curvas de
+  aprendizaje y diagrama de la arquitectura. Salidas en `resultados/modelos/` (`evaluacion_final.md`, `alertas_umbrales.csv`,
+  `umbral_alerta.json`) y en `figures/`.
 - `inferencia.py`: carga del modelo, preparación de una imagen y Grad-CAM; lo usan `evaluar.py` y la aplicación.
-- `semillas.py`: repite la configuración final con varias semillas; registra cada una al terminar y se puede reanudar.
 - `diagnostico.py --paso {lote,pesos,logistica}`: comprobaciones del pipeline (los pesos de ImageNet cargan, la normalización
   coincide con la oficial y las características son las de torchvision).
+
+Las búsquedas y las semillas se corrieron con `--set comun.dispositivo=mps --set comun.determinista=false` (GPU de Apple): las
+semillas están fijas y documentadas, pero en ese dispositivo las operaciones no son deterministas bit a bit. En CPU
+(`comun.dispositivo=cpu`, valor por defecto) el entrenamiento es determinista y más lento.
 
 `resultados/umbral_elegido.json` es el umbral de **deduplicación** de imágenes (pHash y coseno), no el de alerta.
