@@ -5,22 +5,25 @@
   "epoca_elegida": null,
   "alpha_elegido": 10000.0,
   "errores_validacion_por_alpha": {
-    "1.0": 0.3154209999277325,
-    "10.0": 0.29487482535271364,
-    "100.0": 0.26932777802295654,
-    "1000.0": 0.23758580088610368,
-    "10000.0": 0.23022811679946134,
-    "100000.0": 0.2593341098940242,
-    "1000000.0": 0.28928058876923735
+    "1.0": 0.28820540401153383,
+    "10.0": 0.2786437502451974,
+    "100.0": 0.25499981637168306,
+    "1000.0": 0.2253504472510276,
+    "10000.0": 0.22200299307909724,
+    "100000.0": 0.25006995262097725,
+    "1000000.0": 0.27891341855214563
   },
   "tiempos_s": {
     "preparar_datos": 0.0,
-    "entrenamiento": 10.423,
-    "prediccion": 0.016
+    "entrenamiento": 5.049,
+    "prediccion": 0.004
   },
   "config": {
     "semilla": 20260,
-    "hilos_torch": 8,
+    "hilos_torch": 1,
+    "paralelo": {
+      "n_procesos": 5
+    },
     "etiqueta": "base",
     "datos": {
       "config_datos": "modulo1_demanda/configs/datos.yaml",
@@ -49,6 +52,12 @@
       "paso_origen": 7,
       "rezago_anual_dias": 364,
       "max_hueco_interpolacion": 7,
+      "usar_rezago_anual": true,
+      "enmascarar_anomalias": [
+        "flag_prop_cero_alta",
+        "flag_cero_pasajeros"
+      ],
+      "ventana_chequeo_incompleto": 56,
       "paso_estacional": 7,
       "particiones_omitir_ventana_incompleta": [
         "prueba_fuera_de_tiempo"
@@ -82,6 +91,8 @@
       "epocas_max": 25,
       "paciencia": 8,
       "recorte_gradiente": 1.0,
+      "prob_ocultar_rezago_anual": 0.0,
+      "log_cada_epocas": 10,
       "mejora_minima": 0.0
     },
     "mlp": {
@@ -89,7 +100,8 @@
       "unidades": 64,
       "dropout": 0.1,
       "normalizacion": "none",
-      "dim_embedding_ruta": 4
+      "dim_embedding_ruta": 4,
+      "paso_validacion_epoca": 1
     },
     "rnn": {
       "celda": "gru",
@@ -98,7 +110,8 @@
       "dropout": 0.1,
       "dim_embedding_ruta": 4,
       "decodificador_capas": 2,
-      "decodificador_unidades": 64
+      "decodificador_unidades": 64,
+      "paso_validacion_epoca": 2
     },
     "lineal": {
       "alphas": [
@@ -117,83 +130,315 @@
       "amortiguada": false,
       "estacionalidad": "add",
       "periodo_estacional": 7,
+      "n_jobs": 5,
       "min_dias_historia": 28
     },
     "busqueda": {
-      "ventana_dias": [
-        14,
-        28,
-        56
-      ],
-      "mlp": {
-        "n_capas": [
-          1,
-          2,
-          3
-        ],
-        "unidades": [
-          64,
-          128,
-          256
-        ],
-        "dropout": [
-          0.0,
-          0.1,
-          0.3
-        ],
-        "normalizacion": [
-          "none",
-          "layernorm"
-        ]
+      "semilla": 2012,
+      "n_workers": 5,
+      "hilos_por_worker": 1,
+      "presupuesto": {
+        "mlp": 30,
+        "rnn": 30
       },
-      "rnn": {
-        "celda": [
-          "gru",
-          "lstm"
-        ],
-        "n_capas": [
-          1,
-          2
-        ],
-        "unidades": [
-          32,
-          64,
-          128
-        ],
-        "dropout": [
-          0.0,
-          0.1,
-          0.3
-        ]
+      "espacios": {
+        "mlp": {
+          "muestras.ventana_dias": {
+            "tipo": "elegir",
+            "valores": [
+              14,
+              28,
+              56
+            ]
+          },
+          "mlp.n_capas": {
+            "tipo": "elegir",
+            "valores": [
+              1,
+              2,
+              3
+            ]
+          },
+          "mlp.unidades": {
+            "tipo": "elegir",
+            "valores": [
+              32,
+              64,
+              128,
+              256
+            ]
+          },
+          "mlp.dropout": {
+            "tipo": "elegir",
+            "valores": [
+              0.0,
+              0.1,
+              0.2,
+              0.3
+            ]
+          },
+          "mlp.normalizacion": {
+            "tipo": "elegir",
+            "valores": [
+              "none",
+              "layernorm"
+            ]
+          },
+          "mlp.dim_embedding_ruta": {
+            "tipo": "elegir",
+            "valores": [
+              2,
+              4,
+              8
+            ]
+          },
+          "entrenamiento.optimizador": {
+            "tipo": "elegir",
+            "valores": [
+              "adam",
+              "adamw"
+            ]
+          },
+          "entrenamiento.lr": {
+            "tipo": "logunif",
+            "min": 0.0001,
+            "max": 0.01
+          },
+          "entrenamiento.weight_decay": {
+            "tipo": "logunif",
+            "min": 1e-06,
+            "max": 0.01
+          },
+          "entrenamiento.batch": {
+            "tipo": "elegir",
+            "valores": [
+              64,
+              128,
+              256
+            ]
+          },
+          "muestras.usar_rezago_anual": {
+            "tipo": "elegir",
+            "valores": [
+              true,
+              false
+            ]
+          },
+          "entrenamiento.prob_ocultar_rezago_anual": {
+            "tipo": "elegir",
+            "valores": [
+              0.0,
+              0.25,
+              0.5
+            ]
+          }
+        },
+        "rnn": {
+          "muestras.ventana_dias": {
+            "tipo": "elegir",
+            "valores": [
+              14,
+              28,
+              56
+            ]
+          },
+          "rnn.celda": {
+            "tipo": "elegir",
+            "valores": [
+              "gru",
+              "lstm"
+            ]
+          },
+          "rnn.n_capas": {
+            "tipo": "elegir",
+            "valores": [
+              1,
+              2
+            ]
+          },
+          "rnn.unidades": {
+            "tipo": "elegir",
+            "valores": [
+              16,
+              32,
+              64,
+              128
+            ]
+          },
+          "rnn.dropout": {
+            "tipo": "elegir",
+            "valores": [
+              0.0,
+              0.1,
+              0.2,
+              0.3
+            ]
+          },
+          "rnn.decodificador_unidades": {
+            "tipo": "elegir",
+            "valores": [
+              32,
+              64,
+              128
+            ]
+          },
+          "entrenamiento.optimizador": {
+            "tipo": "elegir",
+            "valores": [
+              "adam",
+              "adamw"
+            ]
+          },
+          "entrenamiento.lr": {
+            "tipo": "logunif",
+            "min": 0.0001,
+            "max": 0.01
+          },
+          "entrenamiento.weight_decay": {
+            "tipo": "logunif",
+            "min": 1e-06,
+            "max": 0.01
+          },
+          "entrenamiento.batch": {
+            "tipo": "elegir",
+            "valores": [
+              64,
+              128,
+              256
+            ]
+          },
+          "muestras.usar_rezago_anual": {
+            "tipo": "elegir",
+            "valores": [
+              true,
+              false
+            ]
+          },
+          "entrenamiento.prob_ocultar_rezago_anual": {
+            "tipo": "elegir",
+            "valores": [
+              0.0,
+              0.25,
+              0.5
+            ]
+          }
+        }
       },
-      "entrenamiento": {
-        "lr": [
-          0.0003,
-          0.001,
-          0.003
-        ],
-        "weight_decay": [
-          0.0,
-          0.0001,
-          0.001
-        ],
-        "batch": [
-          64,
-          128,
-          256
-        ]
-      },
-      "perdida": {
-        "puntual": [
-          "poisson",
-          "mse"
-        ],
-        "lambda_cuantil": [
-          0.5,
+      "lineal": {
+        "alphas": [
           1.0,
-          2.0
+          10.0,
+          100.0,
+          1000.0,
+          10000.0,
+          100000.0,
+          1000000.0
+        ]
+      },
+      "ets": {
+        "tendencias": [
+          {
+            "tendencia": null,
+            "amortiguada": false
+          },
+          {
+            "tendencia": "add",
+            "amortiguada": false
+          },
+          {
+            "tendencia": "add",
+            "amortiguada": true
+          }
+        ],
+        "estacionalidades": [
+          "add",
+          "mul"
+        ],
+        "ventanas": [
+          84,
+          168,
+          336
+        ]
+      },
+      "hiperparametros_figura": {
+        "mlp": [
+          "mlp.unidades",
+          "entrenamiento.lr",
+          "muestras.ventana_dias"
+        ],
+        "rnn": [
+          "rnn.unidades",
+          "entrenamiento.lr",
+          "rnn.celda"
         ]
       }
+    },
+    "semillas": {
+      "lista": [
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
+      ]
+    },
+    "ablacion_perdida": {
+      "n_semillas": 10
+    },
+    "experimento_rezago": {
+      "n_semillas": 5,
+      "variantes": [
+        {
+          "nombre": "rezago_si",
+          "sets": {
+            "muestras.usar_rezago_anual": true,
+            "entrenamiento.prob_ocultar_rezago_anual": 0.0
+          }
+        },
+        {
+          "nombre": "rezago_no",
+          "sets": {
+            "muestras.usar_rezago_anual": false,
+            "entrenamiento.prob_ocultar_rezago_anual": 0.0
+          }
+        },
+        {
+          "nombre": "rezago_si_ocultar_0.5",
+          "sets": {
+            "muestras.usar_rezago_anual": true,
+            "entrenamiento.prob_ocultar_rezago_anual": 0.5
+          }
+        }
+      ]
+    },
+    "figuras": {
+      "dpi": 150,
+      "origen_cada_dias": 30
     },
     "salidas": {
       "dir_modelos": "modulo1_demanda/models",
@@ -206,7 +451,8 @@
         "entrenamiento.epocas_max": 25,
         "entrenamiento.paciencia": 8,
         "mlp.n_capas": 1,
-        "mlp.unidades": 64
+        "mlp.unidades": 64,
+        "muestras.paso_origen": 7
       },
       "modelos": [
         "ingenuo_estacional",
@@ -233,34 +479,276 @@
   ],
   "escala_sr": {
     "11001-50001": 964.1115879828326,
-    "50001-11001": 2202.8489208633096,
+    "50001-11001": 2329.802180685358,
     "63001-66001": 1154.6523605150214,
     "66001-63001": 2058.3333333333335,
     "52001-52356": 1313.9070100143063,
     "52356-52001": 1188.3261802575107,
-    "15238-15759": 1504.4291845493563,
+    "15238-15759": 1513.886167146974,
     "15759-15238": 1082.7081545064377,
     "11001-25307": 925.7982832618026,
-    "25307-11001": 1497.2989985693848
+    "25307-11001": 1499.416905444126
   },
   "escala_mase": {
     "11001-50001": 228.12116788321168,
-    "50001-11001": 618.615952732644,
+    "50001-11001": 571.3791946308725,
     "63001-66001": 136.86131386861314,
     "66001-63001": 216.14890510948905,
     "52001-52356": 145.2919708029197,
     "52356-52001": 164.37226277372264,
-    "15238-15759": 285.4408759124088,
+    "15238-15759": 277.9230769230769,
     "15759-15238": 138.97372262773723,
     "11001-25307": 346.2744525547445,
-    "25307-11001": 353.0875912408759
+    "25307-11001": 350.0922401171303
   },
   "n_muestras": {
-    "entrenamiento": 6710,
+    "entrenamiento": 6708,
     "validacion": 220,
     "prueba": 230,
-    "prueba_fuera_de_tiempo": 480
+    "prueba_fuera_de_tiempo": 400
   },
+  "dias_enmascarados_por_anomalia": [
+    {
+      "ruta": "11001-50001",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "50001-11001",
+      "particion": "entrenamiento",
+      "dias_validos": 642,
+      "dias_enmascarados": 53
+    },
+    {
+      "ruta": "63001-66001",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "66001-63001",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52001-52356",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52356-52001",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "15238-15759",
+      "particion": "entrenamiento",
+      "dias_validos": 694,
+      "dias_enmascarados": 5
+    },
+    {
+      "ruta": "15759-15238",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "11001-25307",
+      "particion": "entrenamiento",
+      "dias_validos": 699,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "25307-11001",
+      "particion": "entrenamiento",
+      "dias_validos": 698,
+      "dias_enmascarados": 1
+    },
+    {
+      "ruta": "11001-50001",
+      "particion": "validacion",
+      "dias_validos": 181,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "50001-11001",
+      "particion": "validacion",
+      "dias_validos": 179,
+      "dias_enmascarados": 2
+    },
+    {
+      "ruta": "63001-66001",
+      "particion": "validacion",
+      "dias_validos": 181,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "66001-63001",
+      "particion": "validacion",
+      "dias_validos": 179,
+      "dias_enmascarados": 2
+    },
+    {
+      "ruta": "52001-52356",
+      "particion": "validacion",
+      "dias_validos": 181,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52356-52001",
+      "particion": "validacion",
+      "dias_validos": 181,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "15238-15759",
+      "particion": "validacion",
+      "dias_validos": 178,
+      "dias_enmascarados": 3
+    },
+    {
+      "ruta": "15759-15238",
+      "particion": "validacion",
+      "dias_validos": 178,
+      "dias_enmascarados": 3
+    },
+    {
+      "ruta": "11001-25307",
+      "particion": "validacion",
+      "dias_validos": 181,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "25307-11001",
+      "particion": "validacion",
+      "dias_validos": 179,
+      "dias_enmascarados": 2
+    },
+    {
+      "ruta": "11001-50001",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "50001-11001",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "63001-66001",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "66001-63001",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52001-52356",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52356-52001",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "15238-15759",
+      "particion": "prueba",
+      "dias_validos": 180,
+      "dias_enmascarados": 4
+    },
+    {
+      "ruta": "15759-15238",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "11001-25307",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "25307-11001",
+      "particion": "prueba",
+      "dias_validos": 184,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "11001-50001",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 422,
+      "dias_enmascarados": 1
+    },
+    {
+      "ruta": "50001-11001",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 418,
+      "dias_enmascarados": 3
+    },
+    {
+      "ruta": "63001-66001",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 420,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "66001-63001",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 419,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52001-52356",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 419,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "52356-52001",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 419,
+      "dias_enmascarados": 0
+    },
+    {
+      "ruta": "15238-15759",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 396,
+      "dias_enmascarados": 17
+    },
+    {
+      "ruta": "15759-15238",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 419,
+      "dias_enmascarados": 1
+    },
+    {
+      "ruta": "11001-25307",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 420,
+      "dias_enmascarados": 3
+    },
+    {
+      "ruta": "25307-11001",
+      "particion": "prueba_fuera_de_tiempo",
+      "dias_validos": 421,
+      "dias_enmascarados": 1
+    }
+  ],
   "particiones": {
     "entrenamiento": [
       "2021-01-01",

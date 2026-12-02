@@ -18,13 +18,13 @@
     "mejor_mase_validacion": 1.2297385803289385
   },
   "rnn": {
-    "n_configuraciones": 2,
-    "tiempo_pared_s": 30.6,
-    "tiempo_cpu_total_s": 34.0,
-    "n_procesos": 7,
+    "n_configuraciones": 30,
+    "tiempo_pared_s": 408.9,
+    "tiempo_cpu_total_s": 2005.7,
+    "n_procesos": 6,
     "semilla_busqueda": 2012,
-    "mejor_configuracion": 0,
-    "mejor_mase_validacion": 1.0026020165260063
+    "mejor_configuracion": 11,
+    "mejor_mase_validacion": 0.9218105680126726
   },
   "ets": {
     "n_configuraciones": 18,

@@ -1,19 +1,19 @@
 {
   "modelo": "mlp",
   "etiqueta": "final",
-  "n_parametros_entrenables": 92324,
-  "epoca_elegida": 4,
-  "epocas_ejecutadas": 4,
+  "n_parametros_entrenables": 198540,
+  "epoca_elegida": 11,
+  "epocas_ejecutadas": 26,
   "tiempos_s": {
-    "preparar_datos": 0.168,
-    "entrenamiento": 1.333,
-    "prediccion": 0.066
+    "preparar_datos": 0.078,
+    "entrenamiento": 3.201,
+    "prediccion": 0.012
   },
   "config": {
-    "semilla": 1,
+    "semilla": 104,
     "hilos_torch": 1,
     "paralelo": {
-      "n_procesos": 7
+      "n_procesos": 6
     },
     "etiqueta": "base",
     "datos": {
@@ -38,12 +38,12 @@
       ]
     },
     "muestras": {
-      "ventana_dias": 56,
+      "ventana_dias": 14,
       "horizonte": 30,
       "paso_origen": 1,
       "rezago_anual_dias": 364,
       "max_hueco_interpolacion": 7,
-      "usar_rezago_anual": false,
+      "usar_rezago_anual": true,
       "enmascarar_anomalias": [
         "flag_prop_cero_alta",
         "flag_cero_pasajeros"
@@ -75,22 +75,22 @@
       "epsilon_log": 1e-06
     },
     "entrenamiento": {
-      "optimizador": "adam",
-      "lr": 0.004794743015713273,
-      "weight_decay": 0.0014827532263178426,
+      "optimizador": "adamw",
+      "lr": 0.00035542232562160193,
+      "weight_decay": 5.802257852785611e-05,
       "batch": 64,
-      "epocas_max": 4,
+      "epocas_max": 200,
       "paciencia": 15,
       "recorte_gradiente": 1.0,
-      "prob_ocultar_rezago_anual": 0.25,
+      "prob_ocultar_rezago_anual": 0.5,
       "mejora_minima": 0.0
     },
     "mlp": {
       "n_capas": 1,
-      "unidades": 64,
+      "unidades": 256,
       "dropout": 0.0,
-      "normalizacion": "none",
-      "dim_embedding_ruta": 4
+      "normalizacion": "layernorm",
+      "dim_embedding_ruta": 8
     },
     "rnn": {
       "celda": "gru",
@@ -124,8 +124,8 @@
     "busqueda": {
       "semilla": 2012,
       "presupuesto": {
-        "mlp": 2,
-        "rnn": 2
+        "mlp": 30,
+        "rnn": 30
       },
       "espacios": {
         "mlp": {
@@ -361,9 +361,36 @@
     },
     "semillas": {
       "lista": [
-        1,
-        2,
-        3
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
       ]
     },
     "ablacion_perdida": {
@@ -423,7 +450,7 @@
       "dias_historia_figura": 60
     }
   },
-  "semilla": 1,
+  "semilla": 104,
   "rutas": [
     "11001-50001",
     "50001-11001",
@@ -461,7 +488,7 @@
     "25307-11001": 350.0922401171303
   },
   "n_muestras": {
-    "entrenamiento": 6428,
+    "entrenamiento": 6848,
     "validacion": 1520,
     "prueba": 1550,
     "prueba_fuera_de_tiempo": 2822

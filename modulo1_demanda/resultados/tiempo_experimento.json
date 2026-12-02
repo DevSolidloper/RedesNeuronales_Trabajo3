@@ -1,0 +1,14 @@
+{
+  "pasos_s": {
+    "semillas_rnn": 802.0,
+    "figuras": 4.8
+  },
+  "total_s": 807.3,
+  "modelos": [
+    "rnn"
+  ],
+  "pasos": [
+    "semillas",
+    "figuras"
+  ]
+}

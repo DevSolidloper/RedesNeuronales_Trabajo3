@@ -1,19 +1,19 @@
 {
   "modelo": "rnn",
   "etiqueta": "final",
-  "n_parametros_entrenables": 8394,
-  "epoca_elegida": 4,
-  "epocas_ejecutadas": 4,
+  "n_parametros_entrenables": 34858,
+  "epoca_elegida": 26,
+  "epocas_ejecutadas": 32,
   "tiempos_s": {
-    "preparar_datos": 0.218,
-    "entrenamiento": 9.011,
-    "prediccion": 0.211
+    "preparar_datos": 0.102,
+    "entrenamiento": 40.536,
+    "prediccion": 0.339
   },
   "config": {
-    "semilla": 2,
+    "semilla": 118,
     "hilos_torch": 1,
     "paralelo": {
-      "n_procesos": 7
+      "n_procesos": 5
     },
     "etiqueta": "base",
     "datos": {
@@ -43,7 +43,7 @@
       "paso_origen": 1,
       "rezago_anual_dias": 364,
       "max_hueco_interpolacion": 7,
-      "usar_rezago_anual": false,
+      "usar_rezago_anual": true,
       "enmascarar_anomalias": [
         "flag_prop_cero_alta",
         "flag_cero_pasajeros"
@@ -75,14 +75,15 @@
       "epsilon_log": 1e-06
     },
     "entrenamiento": {
-      "optimizador": "adam",
-      "lr": 0.004794743015713273,
-      "weight_decay": 0.0014827532263178426,
-      "batch": 64,
-      "epocas_max": 4,
-      "paciencia": 15,
+      "optimizador": "adamw",
+      "lr": 0.0008531673126892579,
+      "weight_decay": 1.1472266752418351e-05,
+      "batch": 256,
+      "epocas_max": 40,
+      "paciencia": 6,
       "recorte_gradiente": 1.0,
       "prob_ocultar_rezago_anual": 0.25,
+      "log_cada_epocas": 10,
       "mejora_minima": 0.0
     },
     "mlp": {
@@ -90,16 +91,18 @@
       "unidades": 128,
       "dropout": 0.1,
       "normalizacion": "none",
-      "dim_embedding_ruta": 4
+      "dim_embedding_ruta": 4,
+      "paso_validacion_epoca": 1
     },
     "rnn": {
       "celda": "gru",
-      "n_capas": 1,
-      "unidades": 16,
-      "dropout": 0.0,
+      "n_capas": 2,
+      "unidades": 32,
+      "dropout": 0.3,
       "dim_embedding_ruta": 4,
       "decodificador_capas": 2,
-      "decodificador_unidades": 64
+      "decodificador_unidades": 128,
+      "paso_validacion_epoca": 2
     },
     "lineal": {
       "alphas": [
@@ -118,14 +121,16 @@
       "amortiguada": false,
       "estacionalidad": "add",
       "periodo_estacional": 7,
-      "n_jobs": 7,
+      "n_jobs": 5,
       "min_dias_historia": 28
     },
     "busqueda": {
       "semilla": 2012,
+      "n_workers": 6,
+      "hilos_por_worker": 1,
       "presupuesto": {
-        "mlp": 2,
-        "rnn": 2
+        "mlp": 30,
+        "rnn": 30
       },
       "espacios": {
         "mlp": {
@@ -361,9 +366,36 @@
     },
     "semillas": {
       "lista": [
-        1,
-        2,
-        3
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
       ]
     },
     "ablacion_perdida": {
@@ -423,7 +455,7 @@
       "dias_historia_figura": 60
     }
   },
-  "semilla": 2,
+  "semilla": 118,
   "rutas": [
     "11001-50001",
     "50001-11001",
