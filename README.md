@@ -8,7 +8,7 @@ Curso *Redes neuronales y algoritmos bioinspirados* — Universidad Nacional de 
 
 | Entregable | Enlace |
 |---|---|
-| Reporte técnico (blog) | Fuente: [`blog/blog_trabajo3.Rmd`](blog/blog_trabajo3.Rmd); versión en Markdown: [`reporte/informe_final.md`](reporte/informe_final.md) |
+| Reporte técnico (blog) | https://rpubs.com/juan0911miranda/Trabajo3RNA (fuente: [`blog/blog_trabajo3.Rmd`](blog/blog_trabajo3.Rmd); versión en Markdown: [`reporte/informe_final.md`](reporte/informe_final.md)) |
 | Aplicación web | `streamlit run app/app.py` |
 | Video promocional | https://canva.link/bpgfo6vqn43mqgq |
 

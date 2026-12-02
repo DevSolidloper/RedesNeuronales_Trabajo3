@@ -1,6 +1,6 @@
 # Enlaces del proyecto. Los usan la aplicación, el reporte (reporte/ensamblar.py) y el blog. Dejar "" lo que aún no exista.
 repositorio: "https://github.com/sebocg10/RedesNeuronales_Trabajo3"
 aplicacion: ""               # URL de la aplicación publicada (Streamlit Community Cloud)
-reporte: ""                  # URL del blog publicado (RPubs)
+reporte: "https://rpubs.com/juan0911miranda/Trabajo3RNA"   # blog publicado en RPubs
 video_promocional: "https://canva.link/bpgfo6vqn43mqgq"
 videos_individuales: ""      # un enlace único, o una lista "nombre: enlace"
