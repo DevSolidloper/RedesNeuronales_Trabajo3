@@ -1,0 +1,55 @@
+# Parámetros operativos del Módulo 1 (preguntas de negocio). Se cambian aquí o con --set clave.sub=valor.
+# IMPORTANTE: salvo donde se cita una norma, TODOS los valores son SUPUESTOS de trabajo que la empresa debe reemplazar
+# por los suyos (tarjeta de operación, tiempos de recorrido medidos, costos contables).
+
+rutas:
+  config_datos: "modulo1_demanda/configs/datos.yaml"
+
+# Sillas por vehículo según la clase registrada en los datos (SUPUESTO; no proviene de una norma).
+capacidad_por_clase:
+  AUTOMOVIL: 4
+  CAMPERO: 8
+  CAMIONETA: 8
+  MICROBUS: 19
+  BUSETA: 28
+  BUS: 40
+
+ocupacion_objetivo: 0.85      # fracción de sillas que se planea ocupar (SUPUESTO); el resto es holgura
+horas_operacion: 16           # horas del día en que se despacha (SUPUESTO: 05:00 a 21:00)
+tiempo_terminal_h: 0.5        # alistamiento y espera en la terminal por trayecto (SUPUESTO)
+
+# Tiempo de viaje de un trayecto por par de municipios, en horas (SUPUESTO; reemplazar por tiempos medidos).
+tiempo_viaje_h:
+  "11001<->50001": 3.0        # Bogotá - Villavicencio
+  "63001<->66001": 1.0        # Armenia - Pereira
+  "52001<->52356": 2.0        # Pasto - Ipiales
+  "15238<->15759": 0.5        # Duitama - Sogamoso
+  "11001<->25307": 3.0        # Bogotá - Girardot
+
+conductores:
+  jornada_semanal_h: 44       # Ley 2101 de 2021 (reducción gradual de la jornada máxima; 44 h entre julio de 2025 y julio de 2026).
+                              # Fuente: https://funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506  (verificar la fecha exacta de cada escalón)
+  jornada_diaria_h: 8         # SUPUESTO de programación de turnos (el artículo exacto del CST está pendiente de citar)
+  dias_operacion_semana: 7    # la ruta opera todos los días
+  ausentismo: 0.05            # fracción de conductores no disponibles por incapacidad, permisos o vacaciones (SUPUESTO)
+  horas_segundo_conductor: 8  # Resolución 315 de 2013 del Ministerio de Transporte: segundo conductor si el recorrido supera 8 h.
+                              # Fuente: https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=51704
+
+costos:                       # SUPUESTOS, en pesos; solo importa su relación
+  pasajero_sin_atender: 30000     # ingreso perdido por un pasajero que no encuentra silla
+  vehiculo_dia_sobrante: 400000   # costo de tener un vehículo y su conductor disponibles sin usarlos un día
+
+planeacion:
+  cuantil: "q90"              # con qué se dimensiona: "puntual" (yhat) o "q90"
+  red: "auto"                 # mlp | rnn | auto (la de menor MASE de validación)
+  referencia: "auto"          # ingenuo_estacional | lineal | ets | auto (la de menor MASE de validación)
+  etiqueta: "final"           # sufijo de los archivos de predicciones y métricas
+
+sensibilidad:
+  variacion: 0.10             # +/- 10 % en la demanda y en cada parámetro
+
+temporada_alta:
+  inicio: "2023-12-15"        # fin de año dentro del periodo de prueba
+  fin: "2023-12-31"
+  semana_normal_inicio: "2023-11-20"   # semana sin festivos (los lunes 6 y 13 de noviembre de 2023 fueron festivos)
+  semana_normal_fin: "2023-11-26"

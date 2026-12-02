@@ -1,0 +1,207 @@
+{
+  "red": "rnn",
+  "referencia": "ets",
+  "cuantil_planeacion": "q90",
+  "plan_30_dias": {
+    "origen": "2026-03-01",
+    "resumen": [
+      {
+        "par": "Armenia ↔ Pereira",
+        "despachos_dia": 203.4,
+        "vehiculos_medio": 26.8,
+        "vehiculos_max": 39.0,
+        "conductores_medio": 51.6,
+        "conductores_max": 74.0
+      },
+      {
+        "par": "Bogotá ↔ Girardot",
+        "despachos_dia": 111.6,
+        "vehiculos_medio": 35.4,
+        "vehiculos_max": 116.0,
+        "conductores_medio": 65.9,
+        "conductores_max": 172.0
+      },
+      {
+        "par": "Bogotá ↔ Villavicencio",
+        "despachos_dia": 201.1,
+        "vehiculos_medio": 65.3,
+        "vehiculos_max": 109.0,
+        "conductores_medio": 118.4,
+        "conductores_max": 184.0
+      },
+      {
+        "par": "Duitama ↔ Sogamoso",
+        "despachos_dia": 217.4,
+        "vehiculos_medio": 16.0,
+        "vehiculos_max": 19.0,
+        "conductores_medio": 36.9,
+        "conductores_max": 44.0
+      },
+      {
+        "par": "Pasto ↔ Ipiales",
+        "despachos_dia": 323.2,
+        "vehiculos_medio": 57.6,
+        "vehiculos_max": 79.0,
+        "conductores_medio": 135.7,
+        "conductores_max": 170.0
+      }
+    ]
+  },
+  "sensibilidad": {
+    "vehiculos_dia_base": 6030.0,
+    "tabla": [
+      {
+        "factor": "demanda",
+        "menos": 5427.0,
+        "mas": 6618.0,
+        "cambio_menos_%": -10.0,
+        "cambio_mas_%": 9.8,
+        "amplitud_%": 19.8
+      },
+      {
+        "factor": "capacidad",
+        "menos": 6684.0,
+        "mas": 5485.0,
+        "cambio_menos_%": 10.8,
+        "cambio_mas_%": -9.0,
+        "amplitud_%": 19.8
+      },
+      {
+        "factor": "ocupacion",
+        "menos": 6684.0,
+        "mas": 5485.0,
+        "cambio_menos_%": 10.8,
+        "cambio_mas_%": -9.0,
+        "amplitud_%": 19.8
+      },
+      {
+        "factor": "horas_operacion",
+        "menos": 7150.0,
+        "mas": 6030.0,
+        "cambio_menos_%": 18.6,
+        "cambio_mas_%": 0.0,
+        "amplitud_%": 18.6
+      },
+      {
+        "factor": "tiempo_viaje",
+        "menos": 6030.0,
+        "mas": 6955.0,
+        "cambio_menos_%": 0.0,
+        "cambio_mas_%": 15.3,
+        "amplitud_%": 15.3
+      }
+    ],
+    "parametro_mas_influyente": "capacidad"
+  },
+  "valor_pronostico": {
+    "tabla": [
+      {
+        "modelo": "rnn",
+        "dimensionado con": "puntual",
+        "planes": 155,
+        "pasajeros sin atender por plan": 5714.530926524472,
+        "% de la demanda sin atender": 1.1550153814676252,
+        "vehículos-día sobrantes por plan": 734.2322580645161,
+        "vehículos-día faltantes por plan": 299.3677419354839,
+        "costo por plan (millones)": 465.12883102154063
+      },
+      {
+        "modelo": "rnn",
+        "dimensionado con": "P90",
+        "planes": 155,
+        "pasajeros sin atender por plan": 759.8424839740542,
+        "% de la demanda sin atender": 0.15357861699706768,
+        "vehículos-día sobrantes por plan": 1615.3612903225805,
+        "vehículos-día faltantes por plan": 67.16774193548387,
+        "costo por plan (millones)": 668.939790648254
+      },
+      {
+        "modelo": "ets",
+        "dimensionado con": "puntual",
+        "planes": 155,
+        "pasajeros sin atender por plan": 20242.555166576898,
+        "% de la demanda sin atender": 4.0914053801128105,
+        "vehículos-día sobrantes por plan": 579.5354838709677,
+        "vehículos-día faltantes por plan": 536.2774193548387,
+        "costo por plan (millones)": 839.090848545694
+      },
+      {
+        "modelo": "ets",
+        "dimensionado con": "P90",
+        "planes": 155,
+        "pasajeros sin atender por plan": 3573.3346570408776,
+        "% de la demanda sin atender": 0.7222388932845827,
+        "vehículos-día sobrantes por plan": 1497.3677419354838,
+        "vehículos-día faltantes por plan": 125.75483870967741,
+        "costo por plan (millones)": 706.1471364854199
+      }
+    ],
+    "equilibrio": [
+      {
+        "modelo": "rnn",
+        "pasajeros evitados por vehículo-día extra": 5.623113370641148
+      },
+      {
+        "modelo": "ets",
+        "pasajeros evitados por vehículo-día extra": 18.16151084587867
+      }
+    ]
+  },
+  "temporada_alta": [
+    {
+      "par": "Bogotá ↔ Villavicencio",
+      "vehículos semana normal (máx.)": 81.0,
+      "vehículos temporada alta (máx.)": 173.0,
+      "vehículos adicionales": 92.0,
+      "vehículos con la demanda real en alta (máx.)": 100.0,
+      "conductores semana normal (máx.)": 136.0,
+      "conductores temporada alta (máx.)": 279.0,
+      "conductores adicionales": 143.0,
+      "días de alta sobre el máximo normal": 16
+    },
+    {
+      "par": "Armenia ↔ Pereira",
+      "vehículos semana normal (máx.)": 34.0,
+      "vehículos temporada alta (máx.)": 52.0,
+      "vehículos adicionales": 18.0,
+      "vehículos con la demanda real en alta (máx.)": 41.0,
+      "conductores semana normal (máx.)": 66.0,
+      "conductores temporada alta (máx.)": 100.0,
+      "conductores adicionales": 34.0,
+      "días de alta sobre el máximo normal": 12
+    },
+    {
+      "par": "Pasto ↔ Ipiales",
+      "vehículos semana normal (máx.)": 70.0,
+      "vehículos temporada alta (máx.)": 82.0,
+      "vehículos adicionales": 12.0,
+      "vehículos con la demanda real en alta (máx.)": 64.0,
+      "conductores semana normal (máx.)": 174.0,
+      "conductores temporada alta (máx.)": 190.0,
+      "conductores adicionales": 16.0,
+      "días de alta sobre el máximo normal": 13
+    },
+    {
+      "par": "Duitama ↔ Sogamoso",
+      "vehículos semana normal (máx.)": 19.0,
+      "vehículos temporada alta (máx.)": 23.0,
+      "vehículos adicionales": 4.0,
+      "vehículos con la demanda real en alta (máx.)": 22.0,
+      "conductores semana normal (máx.)": 45.0,
+      "conductores temporada alta (máx.)": 53.0,
+      "conductores adicionales": 8.0,
+      "días de alta sobre el máximo normal": 10
+    },
+    {
+      "par": "Bogotá ↔ Girardot",
+      "vehículos semana normal (máx.)": 37.0,
+      "vehículos temporada alta (máx.)": 227.0,
+      "vehículos adicionales": 190.0,
+      "vehículos con la demanda real en alta (máx.)": 172.0,
+      "conductores semana normal (máx.)": 67.0,
+      "conductores temporada alta (máx.)": 311.0,
+      "conductores adicionales": 244.0,
+      "días de alta sobre el máximo normal": 17
+    }
+  ]
+}

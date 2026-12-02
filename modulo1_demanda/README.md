@@ -240,3 +240,20 @@ Cambios de diseño de esta fase:
   (`paralelo.n_procesos`, 1 hilo de torch cada uno).
 - **Modelo final de las redes**: la semilla con la mediana del MASE de validación (no se mira la prueba).
 - Las líneas base son deterministas: una sola corrida con su mejor config.
+
+## Fase C: preguntas de negocio
+
+```bash
+python modulo1_demanda/src/negocio.py
+python modulo1_demanda/src/negocio.py --set ocupacion_objetivo=0.7 --set planeacion.cuantil=puntual --set horas_operacion=18
+```
+
+`negocio.py` no reentrena: usa `resultados/predicciones_<modelo>_final.csv` y `configs/operacion.yaml` (capacidad por clase de
+vehículo, ocupación objetivo, horas de operación, tiempos de viaje, jornada, ausentismo y costos; todos son supuestos salvo donde
+se cita una norma). El modelo de dimensionamiento está en `src/operacion.py`. Salidas: `resultados/negocio.md` y `negocio.json`
+(flota, conductores, sensibilidad, valor del pronóstico y temporada alta), `resultados/dimensionamiento_30dias.csv`,
+`resultados/pronostico_app.csv` (lo lee la aplicación) y las figuras `m1_flota_conductores.png`, `m1_sensibilidad_flota.png` y
+`m1_valor_pronostico.png`.
+
+La búsqueda de la RNN se hizo con `--set entrenamiento.epocas_max=40 --set entrenamiento.paciencia=6` (30 configuraciones);
+con los valores por defecto (200 épocas) no terminaba en un tiempo razonable. La del MLP usó los valores por defecto.
