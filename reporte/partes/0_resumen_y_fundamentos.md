@@ -5,7 +5,7 @@ Universidad Nacional de Colombia, Facultad de Minas, Departamento de Ciencias de
 
 **Equipo:** Tomás Gómez Cardona, Sebastián Ocampo Galvis, Juan Felipe Miranda Arciniegas, Ana Sofía Gómez Zapata y Juan José Baena García.
 
-**Enlaces:** [repositorio](https://github.com/sebocg10/RedesNeuronales_Trabajo3) · aplicación web: _[pendiente de publicar]_ · video promocional: _[pendiente]_
+{{ENLACES}}
 
 ---
 

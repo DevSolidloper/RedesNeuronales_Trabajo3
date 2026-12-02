@@ -54,7 +54,9 @@ with st.expander("ℹ️ Cómo usar la aplicación y enlaces del proyecto", expa
         else:
             col.button(f"{titulo} (pendiente)", disabled=True)
     vids = enl.get("videos_individuales") or {}
-    if vids:
+    if isinstance(vids, str):
+        c[3].link_button("👤 Videos individuales", vids)
+    elif vids:
         c[3].markdown("**Videos individuales**\n" + "\n".join(f"- [{k}]({v})" for k, v in vids.items()))
     else:
         c[3].button("👤 Videos individuales (pendiente)", disabled=True)

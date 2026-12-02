@@ -176,6 +176,66 @@ orden = re.findall(r"!\[Figura (\d+)\]", texto)
 mapa = {viejo: str(i + 1) for i, viejo in enumerate(orden)}
 texto = re.sub(r"(Figuras? )(\d+)( y )(\d+)", lambda m: m.group(1) + mapa.get(m.group(2), m.group(2)) + m.group(3) + mapa.get(m.group(4), m.group(4)), texto)
 texto = re.sub(r"(Figura )(\d+)(?! y \d)", lambda m: m.group(1) + mapa.get(m.group(2), m.group(2)), texto)
+# Enlaces del proyecto (solo los que ya existen).
+enl = yaml.safe_load((RAIZ / "app" / "enlaces.yaml").read_text(encoding="utf-8"))
+ETIQUETAS = [("reporte", "Entrada publicada (blog)"), ("repositorio", "Repositorio"), ("aplicacion", "Aplicación web"),
+             ("video_promocional", "Video promocional"), ("videos_individuales", "Videos de contribución individual")]
+lineas = []
+for clave, nombre in ETIQUETAS:
+    v = enl.get(clave)
+    if isinstance(v, dict) and v:
+        lineas.append(f"**{nombre}:** " + ", ".join(f"[{k}]({u})" for k, u in v.items()))
+    elif isinstance(v, str) and v:
+        lineas.append(f"**{nombre}:** <{v}>")
+texto = texto.replace("{{ENLACES}}", "\\\n".join(lineas))
+
 pendientes = re.findall(r"\{\{[A-Z0-9_]+\}\}", texto)
 (RAIZ / "reporte" / "informe_final.md").write_text(texto, encoding="utf-8")
 print(f"informe_final.md: {len(texto.split())} palabras, {texto.count('![Figura')} figuras, {len(set(re.findall(r'Tabla (\d+)\.', texto)))} tablas; marcas sin completar: {pendientes}")
+
+
+def blog_rmd(texto):
+    """Genera blog/blog_trabajo3.Rmd (para publicar en RPubs desde RStudio) con copias livianas de las figuras en blog/figuras/."""
+    from PIL import Image
+    blog = RAIZ / "blog"
+    (blog / "figuras").mkdir(parents=True, exist_ok=True)
+
+    def liviana(m):
+        n, ruta_rel = m.group(1), m.group(2)
+        origen = (RAIZ / "reporte" / ruta_rel).resolve()
+        im = Image.open(origen).convert("RGB")
+        im.thumbnail((1400, 1400))
+        if any(k in origen.name for k in ("gradcam", "ejemplos", "pares_duplicados")):      # fotografías: JPEG
+            destino = blog / "figuras" / f"fig{int(n):02d}_{origen.stem}.jpg"
+            im.save(destino, quality=82, optimize=True)
+        else:                                                                                # gráficas: PNG con paleta
+            destino = blog / "figuras" / f"fig{int(n):02d}_{origen.stem}.png"
+            im.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(destino, optimize=True)
+        return f"![Figura {n}](figuras/{destino.name})"
+
+    lineas = texto.splitlines()
+    titulo = lineas[0].lstrip("# ").strip()
+    cuerpo = "\n".join(lineas[1:]).lstrip()
+    cuerpo = re.sub(r"!\[Figura (\d+)\]\(([^)]+)\)", liviana, cuerpo)
+    cuerpo = cuerpo.replace("](uso_ia.md)", "](https://github.com/sebocg10/RedesNeuronales_Trabajo3/blob/main/reporte/uso_ia.md)")
+    cuerpo = cuerpo.replace("](caceria_alucinacion.md)", "](https://github.com/sebocg10/RedesNeuronales_Trabajo3/blob/main/reporte/caceria_alucinacion.md)")
+    cabecera = f'''---
+title: "{titulo}"
+subtitle: "Trabajo 3 · Redes neuronales y algoritmos bioinspirados · UNAL Medellín · 2026-02"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: false
+    theme: flatly
+    self_contained: true
+---
+
+'''
+    (blog / "blog_trabajo3.Rmd").write_text(cabecera + cuerpo + "\n", encoding="utf-8")
+    peso = sum(f.stat().st_size for f in (blog / "figuras").iterdir()) / 1e6
+    print(f"blog/blog_trabajo3.Rmd generado; figuras livianas: {peso:.1f} MB")
+
+
+blog_rmd(texto)
+

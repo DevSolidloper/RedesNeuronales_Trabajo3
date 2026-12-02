@@ -54,3 +54,6 @@ modulo2_conduccion/data/processed/m2_embeddings.npy
 # Módulo 2: carpeta temporal de las corridas por semilla (se sobrescribe en cada semilla)
 modulo2_conduccion/resultados/modelos/tmp_*/
 modulo2_conduccion/models/m2_tmp_*.pt
+
+# Blog: HTML tejido (se regenera con Rscript blog/publicar.R)
+blog/*.html
