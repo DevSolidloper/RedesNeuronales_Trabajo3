@@ -16,7 +16,7 @@
 | Módulo 2 | ✅ Diagnóstico cerrado (no es error de código: los pesos cargan, la normalización coincide; el problema es de generalización entre sesiones). ✅ Búsqueda aleatoria de las dos redes (`src/buscar.py`), 30 semillas de cada una (`src/semillas.py`), referencia logística, evaluación final, política de alertas, Grad-CAM, curvas y arquitectura (`src/evaluar.py`, `src/inferencia.py`). La red preentrenada es MobileNetV3-Small con activaciones en caché (`src/transfer_cache.py`). |
 | Módulo 3 | ✅ Completo (Juan José). Se añadieron 5 perfiles de ejemplo y el README. Los resultados no se distinguen del azar y así se reporta. |
 | Aplicación | ✅ `streamlit run app/app.py`, tres pestañas completas. ❌ Falta publicarla y llenar `app/enlaces.yaml`. |
-| Reporte | ✅ `reporte/informe_final.md` (se genera con `python reporte/ensamblar.py` desde `reporte/partes/`). ❌ Faltan las secciones de uso de IA y la revisión de la cacería, los nombres del equipo, y publicarlo como blog. |
+| Reporte | ✅ `reporte/informe_final.md` (se genera con `python reporte/ensamblar.py` desde `reporte/partes/`), con uso de IA (`reporte/uso_ia.md`) y cacería de la alucinación (`reporte/caceria_alucinacion.md`, siete hallazgos). ❌ Falta publicarlo como blog. |
 | Videos | ❌ Pendientes. |
 
 Probado en un clon limpio en otra máquina (macOS, Apple M1, Python 3.14.6): pasan las pruebas y corren las tres demos y la aplicación.

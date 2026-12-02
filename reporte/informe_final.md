@@ -3,7 +3,7 @@
 **Trabajo 3 — Redes neuronales y algoritmos bioinspirados (2026-02)**
 Universidad Nacional de Colombia, Facultad de Minas, Departamento de Ciencias de la Computación y de la Decisión
 
-**Equipo:** Sebastián Ocampo Galvis, Juan José Baena _[completar con los demás integrantes]_
+**Equipo:** Tomás Gómez Cardona, Sebastián Ocampo Galvis, Juan Felipe Miranda Arciniegas, Ana Sofía Gómez Zapata y Juan José Baena García.
 
 **Enlaces:** [repositorio](https://github.com/sebocg10/RedesNeuronales_Trabajo3) · aplicación web: _[pendiente de publicar]_ · video promocional: _[pendiente]_
 
@@ -592,13 +592,34 @@ La proyección t-SNE (van der Maaten y Hinton, 2008) de la Figura 34 agrupa los 
 
 ## 8. Uso de inteligencia artificial
 
-Usamos herramientas de IA en todo el trabajo: un agente de código para los módulos y la primera versión de la aplicación, y Claude para auditar el repositorio frente al enunciado, completar experimentos, construir la aplicación final y redactar este reporte. El registro de los principales *prompts*, copiados literalmente, y su impacto está en [`reporte/uso_ia.md`](uso_ia.md).
+### 8.1 Cómo usamos la IA
 
-El balance es doble. La IA aportó velocidad y cobertura: sin ella no habríamos tenido verificación de fuga con cuatro criterios, evaluación con origen rodante ni 30 semillas en los tres módulos. Pero tiende a proponer lo habitual sin mirar los datos concretos (festivos en fecha fija, partición aleatoria por imagen) y a redactar conclusiones más optimistas de lo que sostienen las cifras. Dos conclusiones de este reporte son distintas de las que la IA escribió primero: que el recomendador no supera al azar y que el clasificador de imágenes varía mucho entre semillas. Las decisiones de diseño que condicionan los resultados (partición temporal, rutas, regla de información, citar normas desde la fuente primaria) las tomó el equipo.
+Durante el desarrollo del proyecto utilizamos herramientas de inteligencia artificial como apoyo para comprender conceptos, escribir y revisar código, ejecutar y organizar los experimentos, construir la aplicación y redactar y mejorar la presentación de los resultados. La herramienta empleada fue Claude, tanto en conversación como en forma de agente de código. Las respuestas se tomaron como sugerencias y se contrastaron con los datos, el código y las fuentes consultadas.
+
+### 8.2 Principales prompts utilizados y su impacto
+
+La Tabla 13 resume los principales prompts.
+
+| Tarea | Prompt | Impacto en el resultado final |
+|---|---|---|
+| Revisión del proyecto frente al enunciado | «lee que llevamos de lo que se pide, que falta» | Permitió identificar pendientes y aspectos por corregir antes de finalizar la entrega. |
+| Organización del trabajo | «vamos en orden, que deberiamos hacer primero?» | Ayudó a priorizar las tareas y a comprobar que el proyecto corre en otro equipo. |
+| Código y experimentos | «continua» | Apoyó la escritura y revisión del código, la ejecución de los experimentos y la elaboración de las figuras. |
+| Cierre de la entrega | «no hay manera de terminar todo hasta antes de las 12?» | Llevó a reorganizar los experimentos del Módulo 2 para completarlos con un presupuesto de cómputo menor. |
+
+*Tabla 13. Principales prompts utilizados y su impacto. Fuente: elaboración propia.*
+
+### 8.3 Discusión sobre el impacto de la IA en el resultado final
+
+El uso de inteligencia artificial facilitó varias actividades del proyecto, especialmente la escritura y revisión del código, la ejecución de los experimentos, la identificación de posibles errores y la organización y redacción de la información. También permitió explorar alternativas para presentar los resultados de manera más clara y comprensible.
+
+Sin embargo, las herramientas no siempre ofrecieron respuestas correctas. Algunas propuestas relacionadas con los datos, el código y la interpretación de los resultados contenían errores o imprecisiones, que se documentan en la sección siguiente. Por eso fue necesario verificar las sugerencias con el código, las fuentes originales y los resultados obtenidos.
+
+En conclusión, la IA ayudó a agilizar el trabajo y a ampliar su alcance, pero la validación de los resultados y las decisiones finales siguieron siendo responsabilidad de los integrantes.
 
 ## 9. Cacería de la alucinación
 
-Documentamos nueve hallazgos en [`reporte/caceria_alucinacion.md`](caceria_alucinacion.md), cada uno con *prompt*, respuesta de la IA, sospecha, evidencia, corrección y lección. Cubren los tres módulos y la aplicación, y cuatro categorías (Tabla 13).
+Documentamos siete hallazgos en [`reporte/caceria_alucinacion.md`](caceria_alucinacion.md), cada uno con *prompt*, respuesta de la IA, sospecha, evidencia, corrección y lección. Cubren los tres módulos y cuatro categorías (Tabla 14).
 
 | # | Módulo | Categoría | Error de la IA | Cómo se demostró |
 |---|---|---|---|---|
@@ -608,13 +629,11 @@ Documentamos nueve hallazgos en [`reporte/caceria_alucinacion.md`](caceria_aluci
 | 4 | 1 | Datos del mundo real | Festivos colombianos en fecha fija | Ley 51 de 1983 y pruebas unitarias |
 | 5 | 2 | Conceptos | Partición aleatoria por imagen | 84 % de las imágenes evaluadas con un casi duplicado en entrenamiento |
 | 6 | 1 | Código | Temporada alta planeada desde un origen de pronóstico inexistente | La tabla salía vacía («∞») |
-| 7 | 3 | Conceptos | «Supera consistentemente» a popularidad | Un acierto de diferencia entre 324; el azar acierta 3,2 |
-| 8 | 1 | Conceptos | Cifra de resumen escrita antes de calcularla | Tabla de resultados del módulo |
-| 9 | Aplicación | Código | Umbral de deduplicación mostrado como umbral de alerta | Contenido del archivo y código que lo escribe |
+| 7 | 1 | Conceptos | Cifra de resumen escrita antes de calcularla | Tabla de resultados del módulo |
 
-*Tabla 13. Hallazgos de la cacería de la alucinación. Fuente: elaboración propia.*
+*Tabla 14. Hallazgos de la cacería de la alucinación. Fuente: elaboración propia.*
 
-La lección común es que los errores de la IA no se encuentran leyendo su respuesta, que siempre suena razonable, sino contrastándola con algo externo: los datos, la fuente primaria, una derivación o el azar.
+La lección común es que los errores de la IA no se encuentran leyendo su respuesta, que siempre suena razonable, sino contrastándola con algo externo: los datos, la fuente primaria, una derivación o un experimento.
 
 ## 10. Referencias
 

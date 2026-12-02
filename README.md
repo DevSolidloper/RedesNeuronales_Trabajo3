@@ -15,11 +15,13 @@ Curso *Redes neuronales y algoritmos bioinspirados* — Universidad Nacional de 
 
 ## Equipo
 
-| Integrante | Rol principal |
+| Nombre | Correo institucional |
 |---|---|
-| Sebastián Ocampo Galvis | _por definir_ |
-| Juan José Baena | _por definir_ |
-| _completar_ | _por definir_ |
+| Tomás Gómez Cardona | tgomezc@unal.edu.co |
+| Sebastián Ocampo Galvis | seocampog@unal.edu.co |
+| Juan Felipe Miranda Arciniegas | jumirandaa@unal.edu.co |
+| Ana Sofía Gómez Zapata | angomezz@unal.edu.co |
+| Juan José Baena García | jubaenag@unal.edu.co |
 
 ## Estructura del repositorio
 

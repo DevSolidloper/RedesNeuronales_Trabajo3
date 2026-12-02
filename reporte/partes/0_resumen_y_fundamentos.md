@@ -3,7 +3,7 @@
 **Trabajo 3 — Redes neuronales y algoritmos bioinspirados (2026-02)**
 Universidad Nacional de Colombia, Facultad de Minas, Departamento de Ciencias de la Computación y de la Decisión
 
-**Equipo:** Sebastián Ocampo Galvis, Juan José Baena _[completar con los demás integrantes]_
+**Equipo:** Tomás Gómez Cardona, Sebastián Ocampo Galvis, Juan Felipe Miranda Arciniegas, Ana Sofía Gómez Zapata y Juan José Baena García.
 
 **Enlaces:** [repositorio](https://github.com/sebocg10/RedesNeuronales_Trabajo3) · aplicación web: _[pendiente de publicar]_ · video promocional: _[pendiente]_
 
