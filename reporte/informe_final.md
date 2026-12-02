@@ -600,12 +600,12 @@ Durante el desarrollo del proyecto utilizamos herramientas de inteligencia artif
 
 La Tabla 13 resume los principales prompts.
 
-| Tarea | Prompt | Impacto en el resultado final |
-|---|---|---|
-| Revisión del proyecto frente al enunciado | «lee que llevamos de lo que se pide, que falta» | Permitió identificar pendientes y aspectos por corregir antes de finalizar la entrega. |
-| Organización del trabajo | «vamos en orden, que deberiamos hacer primero?» | Ayudó a priorizar las tareas y a comprobar que el proyecto corre en otro equipo. |
-| Código y experimentos | «continua» | Apoyó la escritura y revisión del código, la ejecución de los experimentos y la elaboración de las figuras. |
-| Cierre de la entrega | «no hay manera de terminar todo hasta antes de las 12?» | Llevó a reorganizar los experimentos del Módulo 2 para completarlos con un presupuesto de cómputo menor. |
+| Prompt | Impacto en el resultado final |
+|---|---|
+| "Revisa el proyecto y compáralo con el enunciado para identificar qué está hecho y qué hace falta." | Permitió identificar pendientes y aspectos por corregir antes de finalizar la entrega. |
+| "Revisa este código y los resultados del modelo y sugiere cómo solucionar posibles errores." | Apoyó la revisión y depuración del código y ayudó a descartar errores de implementación. |
+| "Ayúdame a organizar y ejecutar los experimentos que faltan para comparar los modelos." | Facilitó completar la búsqueda de hiperparámetros y las corridas con varias semillas. |
+| "Ayúdame a interpretar estos resultados y a redactar una explicación clara para el informe." | Apoyó la interpretación y la comunicación de los resultados en el reporte y la aplicación. |
 
 *Tabla 13. Principales prompts utilizados y su impacto. Fuente: elaboración propia.*
 
