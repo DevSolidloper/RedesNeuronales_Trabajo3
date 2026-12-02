@@ -43,36 +43,36 @@
         "precision": 0.0,
         "recall": 0.0,
         "ndcg": 0.0,
-        "cobertura": 0.147,
-        "gini_concentracion": 0.9537493827160494,
-        "share_top10_destinos": 0.9555555555555556,
+        "cobertura": 0.148,
+        "gini_concentracion": 0.9501851851851851,
+        "share_top10_destinos": 0.9518518518518518,
         "n_usuarios_evaluados": 324
       },
       "@10": {
         "precision": 0.0006172839506172839,
         "recall": 0.006172839506172839,
-        "ndcg": 0.002002463611478587,
+        "ndcg": 0.0019027619520052776,
         "cobertura": 0.231,
-        "gini_concentracion": 0.9288487654320987,
-        "share_top10_destinos": 0.883641975308642,
+        "gini_concentracion": 0.9258845679012345,
+        "share_top10_destinos": 0.8799382716049383,
         "n_usuarios_evaluados": 324
       },
       "@15": {
         "precision": 0.0006172839506172839,
         "recall": 0.009259259259259259,
-        "ndcg": 0.0027740685497501917,
-        "cobertura": 0.268,
-        "gini_concentracion": 0.9142201646090535,
-        "share_top10_destinos": 0.8502057613168724,
+        "ndcg": 0.003288471841931262,
+        "cobertura": 0.267,
+        "gini_concentracion": 0.9124106995884773,
+        "share_top10_destinos": 0.8467078189300411,
         "n_usuarios_evaluados": 324
       },
       "@20": {
-        "precision": 0.0007716049382716049,
-        "recall": 0.015432098765432098,
-        "ndcg": 0.004190884790048686,
-        "cobertura": 0.301,
-        "gini_concentracion": 0.9003978395061728,
-        "share_top10_destinos": 0.8202160493827161,
+        "precision": 0.0006172839506172839,
+        "recall": 0.012345679012345678,
+        "ndcg": 0.00485512316098722,
+        "cobertura": 0.303,
+        "gini_concentracion": 0.8968938271604938,
+        "share_top10_destinos": 0.8123456790123457,
         "n_usuarios_evaluados": 324
       }
     },
@@ -130,10 +130,10 @@
       "svd": {
         "precision": 0.000628930817610063,
         "recall": 0.006289308176100629,
-        "ndcg": 0.002040245943770636,
+        "ndcg": 0.0019386631209110375,
         "cobertura": 0.229,
-        "gini_concentracion": 0.929722641509434,
-        "share_top10_destinos": 0.8842767295597485,
+        "gini_concentracion": 0.9268345911949686,
+        "share_top10_destinos": 0.8805031446540881,
         "n_usuarios_evaluados": 318
       },
       "red_neuronal": {
@@ -213,59 +213,118 @@
   },
   "perfiles_ejemplo": [
     {
-      "UserID": 1,
-      "Nombre": "Kavya",
+      "UserID": 454,
+      "Nombre": "Hitesh",
       "Preferencias": "Beaches, Historical",
-      "Adultos": 1,
+      "Adultos": 2,
       "Ninos": 0,
       "Historial_train": [
-        "Taj Mahal (Historical)"
+        "Goa Beaches (Beach)",
+        "Kerala Backwaters (Nature)",
+        "Taj Mahal (Historical)",
+        "Leh Ladakh (Adventure)",
+        "Leh Ladakh (Adventure)"
       ],
       "Top_10_recomendados": [
         {
-          "DestinationID": 682,
+          "DestinationID": 712,
           "destino": "Goa Beaches",
           "tipo": "Beach",
           "estado": "Goa",
-          "score": 0.2763
+          "score": 0.266
         },
         {
           "DestinationID": 34,
           "destino": "Kerala Backwaters",
           "tipo": "Nature",
           "estado": "Kerala",
-          "score": 0.2463
+          "score": 0.2499
+        },
+        {
+          "DestinationID": 486,
+          "destino": "Taj Mahal",
+          "tipo": "Historical",
+          "estado": "Uttar Pradesh",
+          "score": 0.2344
         },
         {
           "DestinationID": 993,
           "destino": "Jaipur City",
           "tipo": "City",
           "estado": "Rajasthan",
-          "score": 0.2394
+          "score": 0.2338
         },
         {
           "DestinationID": 595,
           "destino": "Leh Ladakh",
           "tipo": "Adventure",
           "estado": "Jammu and Kashmir",
-          "score": 0.2364
+          "score": 0.2288
+        }
+      ]
+    },
+    {
+      "UserID": 234,
+      "Nombre": "Ritvik",
+      "Preferencias": "City, Historical",
+      "Adultos": 1,
+      "Ninos": 0,
+      "Historial_train": [
+        "Goa Beaches (Beach)",
+        "Taj Mahal (Historical)",
+        "Goa Beaches (Beach)",
+        "Kerala Backwaters (Nature)",
+        "Leh Ladakh (Adventure)"
+      ],
+      "Top_10_recomendados": [
+        {
+          "DestinationID": 682,
+          "destino": "Goa Beaches",
+          "tipo": "Beach",
+          "estado": "Goa",
+          "score": 0.2679
+        },
+        {
+          "DestinationID": 724,
+          "destino": "Kerala Backwaters",
+          "tipo": "Nature",
+          "estado": "Kerala",
+          "score": 0.2389
+        },
+        {
+          "DestinationID": 993,
+          "destino": "Jaipur City",
+          "tipo": "City",
+          "estado": "Rajasthan",
+          "score": 0.2359
+        },
+        {
+          "DestinationID": 515,
+          "destino": "Leh Ladakh",
+          "tipo": "Adventure",
+          "estado": "Jammu and Kashmir",
+          "score": 0.2318
         },
         {
           "DestinationID": 486,
           "destino": "Taj Mahal",
           "tipo": "Historical",
           "estado": "Uttar Pradesh",
-          "score": 0.2262
+          "score": 0.211
         }
       ]
     },
     {
-      "UserID": 3,
-      "Nombre": "Kavya",
-      "Preferencias": "City, Historical",
+      "UserID": 20,
+      "Nombre": "Meera",
+      "Preferencias": "Nature, Adventure",
       "Adultos": 2,
       "Ninos": 0,
       "Historial_train": [
+        "Jaipur City (City)",
+        "Kerala Backwaters (Nature)",
+        "Kerala Backwaters (Nature)",
+        "Taj Mahal (Historical)",
         "Taj Mahal (Historical)"
       ],
       "Top_10_recomendados": [
@@ -274,83 +333,129 @@
           "destino": "Goa Beaches",
           "tipo": "Beach",
           "estado": "Goa",
-          "score": 0.2907
+          "score": 0.2679
         },
         {
           "DestinationID": 34,
           "destino": "Kerala Backwaters",
           "tipo": "Nature",
           "estado": "Kerala",
-          "score": 0.2702
+          "score": 0.2442
         },
         {
           "DestinationID": 993,
           "destino": "Jaipur City",
           "tipo": "City",
           "estado": "Rajasthan",
-          "score": 0.2607
+          "score": 0.2343
         },
         {
-          "DestinationID": 696,
-          "destino": "Taj Mahal",
-          "tipo": "Historical",
-          "estado": "Uttar Pradesh",
-          "score": 0.2602
-        },
-        {
-          "DestinationID": 515,
+          "DestinationID": 595,
           "destino": "Leh Ladakh",
           "tipo": "Adventure",
           "estado": "Jammu and Kashmir",
-          "score": 0.2485
-        }
-      ]
-    },
-    {
-      "UserID": 2,
-      "Nombre": "Rohan",
-      "Preferencias": "Nature, Adventure",
-      "Adultos": 2,
-      "Ninos": 2,
-      "Historial_train": [
-        "Goa Beaches (Beach)",
-        "Goa Beaches (Beach)"
-      ],
-      "Top_10_recomendados": [
-        {
-          "DestinationID": 682,
-          "destino": "Goa Beaches",
-          "tipo": "Beach",
-          "estado": "Goa",
-          "score": 0.2636
-        },
-        {
-          "DestinationID": 724,
-          "destino": "Kerala Backwaters",
-          "tipo": "Nature",
-          "estado": "Kerala",
-          "score": 0.2357
-        },
-        {
-          "DestinationID": 993,
-          "destino": "Jaipur City",
-          "tipo": "City",
-          "estado": "Rajasthan",
-          "score": 0.2346
-        },
-        {
-          "DestinationID": 515,
-          "destino": "Leh Ladakh",
-          "tipo": "Adventure",
-          "estado": "Jammu and Kashmir",
-          "score": 0.2315
+          "score": 0.2297
         },
         {
           "DestinationID": 486,
           "destino": "Taj Mahal",
           "tipo": "Historical",
           "estado": "Uttar Pradesh",
-          "score": 0.2134
+          "score": 0.2283
+        }
+      ]
+    },
+    {
+      "UserID": 994,
+      "Nombre": "Ishaan",
+      "Preferencias": "Beaches, Historical",
+      "Adultos": 1,
+      "Ninos": 2,
+      "Historial_train": [
+        "Goa Beaches (Beach)"
+      ],
+      "Top_10_recomendados": [
+        {
+          "DestinationID": 788,
+          "destino": "Jaipur City",
+          "tipo": "City",
+          "estado": "Rajasthan",
+          "score": 0.2879
+        },
+        {
+          "DestinationID": 812,
+          "destino": "Goa Beaches",
+          "tipo": "Beach",
+          "estado": "Goa",
+          "score": 0.2616
+        },
+        {
+          "DestinationID": 414,
+          "destino": "Kerala Backwaters",
+          "tipo": "Nature",
+          "estado": "Kerala",
+          "score": 0.241
+        },
+        {
+          "DestinationID": 696,
+          "destino": "Taj Mahal",
+          "tipo": "Historical",
+          "estado": "Uttar Pradesh",
+          "score": 0.2395
+        },
+        {
+          "DestinationID": 130,
+          "destino": "Leh Ladakh",
+          "tipo": "Adventure",
+          "estado": "Jammu and Kashmir",
+          "score": 0.2217
+        }
+      ]
+    },
+    {
+      "UserID": 999,
+      "Nombre": "Hitesh",
+      "Preferencias": "City, Historical",
+      "Adultos": 2,
+      "Ninos": 2,
+      "Historial_train": [
+        "Leh Ladakh (Adventure)"
+      ],
+      "Top_10_recomendados": [
+        {
+          "DestinationID": 497,
+          "destino": "Goa Beaches",
+          "tipo": "Beach",
+          "estado": "Goa",
+          "score": 0.2379
+        },
+        {
+          "DestinationID": 674,
+          "destino": "Kerala Backwaters",
+          "tipo": "Nature",
+          "estado": "Kerala",
+          "score": 0.2252
+        },
+        {
+          "DestinationID": 953,
+          "destino": "Jaipur City",
+          "tipo": "City",
+          "estado": "Rajasthan",
+          "score": 0.2067
+        },
+        {
+          "DestinationID": 595,
+          "destino": "Leh Ladakh",
+          "tipo": "Adventure",
+          "estado": "Jammu and Kashmir",
+          "score": 0.1995
+        },
+        {
+          "DestinationID": 206,
+          "destino": "Taj Mahal",
+          "tipo": "Historical",
+          "estado": "Uttar Pradesh",
+          "score": 0.1857
         }
       ]
     }

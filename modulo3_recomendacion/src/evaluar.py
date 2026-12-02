@@ -261,15 +261,20 @@ def main():
     # 4. 5 perfiles distintos de usuarios con historial y Top-K recomendado
     perfiles_ejemplo = []
     grupos_pref = usuarios.groupby("Preferences", dropna=False)
-    candidatos_u = []
+    # Solo hay 3 combinaciones de preferencias: se recorren por turnos y, dentro de cada una, se toman usuarios con
+    # historiales de distinto tamaño (del más largo al más corto) hasta completar n_perfiles_ejemplo perfiles distintos.
+    n_perf = int(cfg_mod["negocio"]["n_perfiles_ejemplo"])
+    colas = []
     for _, grp in grupos_pref:
-        for uid in grp["UserID"].tolist():
-            u_idx = meta["user_to_idx"].get(str(int(uid)))
-            if u_idx is not None and len(vistos_train.get(u_idx, set())) > 0:
-                candidatos_u.append(u_idx)
-                break
-        if len(candidatos_u) >= int(cfg_mod["negocio"]["n_perfiles_ejemplo"]):
-            break
+        idxs = [meta["user_to_idx"].get(str(int(uid))) for uid in grp["UserID"].tolist()]
+        idxs = [u for u in idxs if u is not None and len(vistos_train.get(u, set())) > 0]
+        colas.append(sorted(idxs, key=lambda u: (-len(vistos_train[u]), u)))
+    candidatos_u, ronda = [], 0
+    while len(candidatos_u) < n_perf and any(colas):
+        cola = colas[ronda % len(colas)]
+        if cola:
+            candidatos_u.append(cola.pop(0) if ronda < len(colas) else cola.pop())   # primera ronda: historiales largos; después: cortos
+        ronda += 1
 
     for u_idx in candidatos_u:
         u_row = usuarios.iloc[u_idx]
